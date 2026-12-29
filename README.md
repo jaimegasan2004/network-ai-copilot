@@ -1,11 +1,11 @@
-# Network AI Copilot — Offline Differential Network Change Validator (`v0.1.0`)
+# Network AI Copilot — Offline Differential Network Change Validator & Deterministic Explainer (`v0.2.0`)
 
-**Offline network change validation and security policy verification using Batfish and Python.**  
-Evaluates network configuration snapshots before deployment with **three-state verdicts (`PASS` / `FAIL` / `UNKNOWN`)**, **full ECMP multipath coverage**, **explicit ACL block attribution**, **atomic JSON/Markdown/HTML reporting**, and **cryptographic input/output traceability**.
+**Offline network change validation, security policy verification, and deterministic read-only report explanation using Batfish and Python.**  
+Evaluates network configuration snapshots before deployment with **three-state verdicts (`PASS` / `FAIL` / `UNKNOWN`)**, **full ECMP multipath coverage**, **explicit ACL block attribution**, **atomic JSON/Markdown/HTML reporting**, **SHA-256 integrity and consistency fingerprints**, and the new **exclusively deterministic `nac_validator explain` subcommand** (bilingual EN/ES, zero generative backends, zero GPU, zero network calls).
 
-> **Project status (`v0.1.0` — Audited MVP):** Independently verified against synthetic Cisco IOS topologies (**OSPF Area 0 and Area 10**: linear 3-router, 2-way ECMP diamond, 3-way ECMP fabric, and 64-path ECMP stress tests) with **87/87 unit tests**, **12/12 historical integration scenarios**, **6/6 novel topology scenarios**, and **zero false `PASS`**.  
-> **Deterministic engine (no LLM yet):** The `v0.1.0` engine is **100 % deterministic** and does **not** integrate an LLM or generative AI at runtime; it establishes a verifiable, audit-grade baseline first. This release is an **offline static-analysis MVP**, **not** a production-certified or multi-vendor tool — see [Limitations & Scope](docs/LIMITATIONS_AND_SCOPE.md).  
-> **Versioning note:** Public release tag **`v0.1.0`** packages the exact independently audited `nac_validator` module carrying internal Python `__version__ = "0.2.0"`, preserved untouched to maintain byte-for-byte fidelity with the audited core.
+> **Project status (`v0.2.0` — Audited Release):** Preserves **8/8 core validation modules byte-for-byte identical** to the independently audited `v0.1.0` core (`__version__ = "0.2.0"`), adding the read-only deterministic `explain` subcommand backed by `EvidenceStore` integrity/consistency verification, `StructuredClaim` + `VerifiedTemplateRenderer` (EN/ES), and `AntiHallucinationGuardrail`.  
+> **100 % Deterministic (Zero Generative Backends):** Neither the validation engine nor the `explain` subcommand incorporates any LLM, SLM, or generative backend at runtime (`0 EUR`, `0 GPU`, `0` external API calls, `0` network sockets in `explain`). This release is an **offline static-analysis tool**, **not** a production-certified or multi-vendor platform — see [Limitations & Scope](docs/LIMITATIONS_AND_SCOPE.md).  
+> **Integrity Note:** SHA-256 hashes (`deterministic_sha256` and input fingerprints) verify **integrity and consistency** (detecting accidental corruption or unsynchronized edits); they do **not** provide cryptographic authenticity against an adversary with local write access who rewrites a file and recomputes its hash.
 
 ---
 
@@ -18,13 +18,15 @@ Standard diff checks and single-path reachability tests routinely miss subtle ne
 3. **`NO_ROUTE` is not proof of ACL enforcement:** traffic dying due to a broken OSPF route does not prove that a security ACL actually blocks it.
 4. **Incomplete snapshots cause false confidence:** missing router configs or syntax parse warnings can silently mask broken paths unless gated on *both* reference and candidate snapshots.
 5. **Attribution matters:** a packet dropped by an upstream transit ACL before reaching the required perimeter firewall/router ACL does not prove the perimeter ACL is correctly configured.
+6. **Explainability without hallucination risk:** engineers want fast conversational Q&A over dense JSON validation reports without delegating security verdicts to probabilistic LLMs that can hallucinate routers or flip `FAIL` into `PASS`.
 
 `nac_validator` enforces strict engineering invariants so uncertainty **never** silently turns into `PASS`.
 
 ---
 
-## Key Capabilities (`v0.1.0`)
+## Key Capabilities (`v0.2.0`)
 
+### Deterministic Validation Core (Byte-Identical to Audited `v0.1.0`)
 - **Engine/Data Separation:** Zero hardcoded hostnames, interfaces, IP addresses, or ACL names; all inventory, completeness rules, and policies live in external, strictly validated JSON files (`TCP` and `ICMP`).
 - **Three-State Verdict Model (`PASS` / `FAIL` / `UNKNOWN`):** Implements all 9 `(PASS / FAIL / UNKNOWN)²` reference-to-candidate transitions, explicitly separating **absolute candidate compliance** from **change impact** (`NEW_REGRESSION`, `REMEDIATED`, `PREEXISTING_VIOLATION`, `UNCHANGED_COMPLIANT`, and `INDETERMINATE_*`).
 - **Full ECMP Coverage Verification:** Tracks retrieved vs. available traces (`TraceCount`) up to a bounded configurable `max_traces` (`1..1024`), prevents `PASS` on truncated or inconsistent trace sets, and still flags conclusive counterexamples as `FAIL`.
@@ -33,13 +35,21 @@ Standard diff checks and single-path reachability tests routinely miss subtle ne
 - **Self-Contained Local HTML Reports:** Read-only HTML5 dashboards generated directly from the engine's JSON output — zero external CDNs, strict Content-Security-Policy (`default-src 'none'`), verified XSS resistance in Chromium, interactive policy filtering, hop-by-hop ECMP path views, ACL block indicators, and deterministic SHA-256 fingerprints.
 - **Hardened Local CLI & Transactional Output:** Restricts Batfish connections strictly to loopback (`127.0.0.1`, `localhost`, `::1`), blocks path traversal and reserved Windows filenames, enforces per-stem exclusive locking (`O_CREAT|O_EXCL`) with rollback on multi-file publication errors, freezes snapshots in private staging before hashing/upload, and differentiates exit codes (`0=PASS`, `1=Input/Safety Error`, `2=FAIL`, `3=UNKNOWN`, `4=Operational Error`).
 
+### New in `v0.2.0` — Exclusively Deterministic `explain` Subcommand
+- **Read-Only Report Q&A (`python -m nac_validator explain`):** Explains existing `nac_validator` JSON reports in **English or Spanish** (`--lang auto|en|es`), returning Markdown or machine-readable JSON (`--format markdown|json`).
+- **Safe Abstention, Mixed-Scope & Unmatched-Entity Handling:** Abstains cleanly (`OUT_OF_SCOPE`) on unrecognized or out-of-scope questions without relying solely on a growing blocklist (reserving `EXECUTIVE_SUMMARY` strictly for explicit or default summary requests), splits mixed questions into verified offline answers plus explicit partial abstention (`PARTIAL_OUT_OF_SCOPE`), and explicitly notifies callers when a requested node, policy, filter, or IP does not exist in the report without presenting it as an existing entity.
+- **Strict Separation of Output Sections:** Every response separates (1) **Deterministic Verdict (Immutable)**, (2) **Verified Facts** bound to exact `json_path` evidence, (3) **Technical Interpretation** rendered strictly from audited bilingual templates (`StructuredClaim` + `VerifiedTemplateRenderer`), (4) **Non-Binding Recommendations**, and (5) **Methodological Limitations**.
+- **Integrity & Consistency Gate (`EvidenceStore`):** Rejects duplicate JSON keys, duplicate policy IDs, non-boolean string coercions, cross-field inconsistencies (e.g., forged `PASS` over `FAIL` policies), and `metadata.deterministic_sha256` mismatches (`exit code 1`).
+- **Defense-in-Depth Guardrail (`AntiHallucinationGuardrail`):** Verifies verdict envelope immutability, exact `json_path` and strict typed values, clause-scoped semantic contradiction checks, entity/port whitelist grounding, recursive indirect prompt-injection scanning across all report strings, and direct prompt-injection refusal.
+- **Zero Generative Backends / Zero Network:** Built 100 % on the Python standard library with no LLM/SLM adapters and no HTTP/socket imports inside `nac_validator/copilot/`.
+
 ---
 
 ## Visual Preview (Self-Contained HTML Reports)
 
-All three pre-generated reports from real local Batfish runs are included in [`demos/`](demos/) and can be opened offline in any browser:
+All three pre-generated reports from real local Batfish runs are included in [`demos/`](demos/) and can be opened offline in any browser or queried immediately with `nac_validator explain`:
 
-| Scenario | Verdict | CLI Exit | Key Engineering Signal |
+| Scenario | Verdict | Validation CLI Exit | Key Engineering Signal |
 |---|---|---|---|
 | **Demo 1 — ACL Migration Fix** ([`demo_01_lab01_pass.html`](demos/demo_01_lab01_pass.html)) | **`PASS`** (`PASS_REMEDIATED`) | `0` | HTTP→HTTPS migration verified across 2/2 ECMP paths with explicit `ACL_BRANCH_OUT (out)` attribution. |
 | **Demo 2 — Partial ECMP Regression** ([`demo_02_scenario11_ecmp_fail.html`](demos/demo_02_scenario11_ecmp_fail.html)) | **`FAIL`** (`FAIL_NEW_REGRESSION`) | `2` | 1/2 ECMP paths accepted (`core-a`), 1/2 dropped (`core-b[GigabitEthernet0/0] / ACL_CORE_B_BLOCK_HTTP in`) — detected even when `differentialReachability` returns 0 rows. |
@@ -75,18 +85,32 @@ All three pre-generated reports from real local Batfish runs are included in [`d
                       │
                       ▼
     [Transactional Locked Publisher (reporting.py + html_report.py)]
-       ├── <stem>.json   (Structured source of truth)
-       ├── <stem>.md     (Human-readable audit summary)
-       └── <stem>.html   (Self-contained read-only dashboard)
+       ├── <stem>.json   (Structured source of truth) ─────────────────────┐
+       ├── <stem>.md     (Human-readable audit summary)                    │
+       └── <stem>.html   (Self-contained read-only dashboard)              │
+                                                                           ▼
+                         [Deterministic `explain` Subcommand (nac_validator/copilot/)]
+                         Read-Only EvidenceStore (SHA-256 & cross-field integrity)
+                         → Bilingual Rule Router (EN/ES) → StructuredClaim Catalog
+                         → VerifiedTemplateRenderer → AntiHallucinationGuardrail
+                         → Auditable Markdown or JSON Explanation (0 LLM / 0 Network)
 ```
 
 For full module-level design details, see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ---
 
-## Quickstart (3 Steps, 100 % Local, $0 Cost)
+## Quickstart (100 % Local, $0 Cost)
 
-### 1. Start Batfish locally (loopback only)
+### Try `nac_validator explain` immediately (zero Docker required)
+```bash
+python -m nac_validator explain \
+  --report demos/demo_02_scenario11_ecmp_fail.json \
+  --question "Can I deploy this change and what happened on core-b?"
+```
+
+### Run full offline network change validation (local Batfish required)
+#### 1. Start Batfish locally (loopback only)
 ```bash
 docker run -d --name nac-batfish-local \
   -p 127.0.0.1:9996:9996 \
@@ -94,7 +118,7 @@ docker run -d --name nac-batfish-local \
   batfish/batfish@sha256:7909378197c5a3974f2e8180af58cef0ca17b74d1cd9ba39f2d1fddb64737e55
 ```
 
-### 2. Create a Python virtual environment and install pinned dependencies
+#### 2. Create a Python virtual environment and install pinned dependencies
 ```bash
 python -m venv .venv
 # Linux / macOS: source .venv/bin/activate
@@ -102,7 +126,7 @@ python -m venv .venv
 pip install -r requirements-lock.txt
 ```
 
-### 3. Run a validation and open the generated HTML report
+#### 3. Validate a network change and explain the generated report
 ```bash
 python -m nac_validator \
   --reference topologies/branch_ecmp/ref_ecmp_ok \
@@ -110,24 +134,27 @@ python -m nac_validator \
   --policy policies/branch_ecmp_policy.json \
   --out-dir ./out \
   --stem ecmp_partial_check
+
+python -m nac_validator explain \
+  --report ./out/ecmp_partial_check.json \
+  --question "Why did B2_HTTP_ALLOW fail and what changed in interface filters?"
 ```
-This exits with code **`2` (`FAIL`)** and writes `./out/ecmp_partial_check.{json,md,html}`.
+Validation exits with code **`2` (`FAIL`)** and writes `./out/ecmp_partial_check.{json,md,html}`. The `explain` subcommand exits with code **`0`** and outputs a deterministic explanation grounded in the JSON evidence.
 
 ### Run the offline unit test suite (no Docker required)
 ```bash
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
-Expected result: **`87 / 87` tests passing**.
 
 ---
 
 ## Documentation Index
 
-- **[Architecture](docs/ARCHITECTURE.md):** Package layout, evaluation invariants, transactional publishing, and determinism model.
-- **[Installation & Usage](docs/INSTALLATION_AND_USAGE.md):** Full CLI reference, exit codes (`0/1/2/3/4`), PowerShell/Bash examples, and troubleshooting.
-- **[Demo Walkthrough](docs/DEMO_WALKTHROUGH.md):** Guided 5-minute demonstration script for technical reviewers and network engineers.
-- **[Verified Results](docs/VERIFIED_RESULTS.md):** Summary of all verified unit, integration, novel-topology, concurrency, rollback, and Chromium XSS tests.
-- **[Limitations & Scope](docs/LIMITATIONS_AND_SCOPE.md):** Explicit engineering boundaries, offline modeling caveats, and residual operational risks.
+- **[Architecture](docs/ARCHITECTURE.md):** Package layout, deterministic `copilot/` subpackage design, evaluation invariants, transactional publishing, and determinism model.
+- **[Installation & Usage](docs/INSTALLATION_AND_USAGE.md):** Full CLI reference for both validation and `explain`, exit codes, PowerShell/Bash examples, and troubleshooting.
+- **[Demo Walkthrough](docs/DEMO_WALKTHROUGH.md):** Guided 3-minute demonstration (validation + conversational `explain`) plus extended offline/live exercises.
+- **[Verified Results](docs/VERIFIED_RESULTS.md):** Summary of all verified unit, adversarial, unseen bilingual, compatibility, concurrency, rollback, and Chromium XSS results.
+- **[Limitations & Scope](docs/LIMITATIONS_AND_SCOPE.md):** Explicit engineering boundaries, offline modeling caveats, deterministic rule-based `explain` limits, SHA-256 scope clarification, and residual operational notes.
 - **[AI-Assisted Development Disclosure](docs/AI_ASSISTED_DEVELOPMENT.md):** Transparent documentation of how AI assistance was used alongside human engineering ownership and independent auditing.
 
 ---
@@ -135,11 +162,10 @@ Expected result: **`87 / 87` tests passing**.
 ## Verified Scope & Explicit Limitations
 
 - **Offline static modeling ≠ live production network:** Batfish models configuration files statically; it does not observe physical links, live ARP/MAC tables, hardware TCAM/CPU limits, host firewalls, or application service health.
-- **Supported scope (`v0.1.0`):** Synthetic Cisco IOS (`version 15.2`), **OSPF (Area 0 and Area 10)**, extended IPv4 ACLs (`in`/`out`), and `TCP` / `ICMP` policies. Multi-vendor configs, BGP, NAT, stateful firewalls, VRFs, and IPsec are out of scope in `v0.1.0`.
-- **Deterministic engine (no LLM integration yet):** Despite the umbrella project name (*Network AI Copilot*), `v0.1.0` intentionally establishes a **100 % deterministic, auditable verification core first** — zero LLM calls, zero hallucinations in verdicts.
+- **Supported validation scope (`v0.2.0`):** Synthetic Cisco IOS (`version 15.2`), **OSPF (Area 0 and Area 10)**, extended IPv4 ACLs (`in`/`out`), and `TCP` / `ICMP` policies. Multi-vendor configs, BGP, NAT, stateful firewalls, VRFs, L2 switching/STP/VLANs, and IPsec remain out of scope.
+- **Exclusively deterministic `explain` subcommand (zero generative backends):** `explain` uses deterministic EN/ES rule routing and audited templates — never an LLM. Unrecognized or out-of-scope questions abstain safely (`OUT_OF_SCOPE`), mixed questions separate verifiable JSON evidence from out-of-scope parts (`PARTIAL_OUT_OF_SCOPE`), and nonexistent requested entities are flagged explicitly without hallucination — see [`docs/LIMITATIONS_AND_SCOPE.md`](docs/LIMITATIONS_AND_SCOPE.md).
+- **SHA-256 integrity vs. cryptographic authenticity:** Report and manifest SHA-256 hashes verify **integrity and consistency**, not cryptographic authenticity.
 - **AI-assisted development transparency:** AI coding assistants were used during development, testing, and auditing under human ownership and empirical verification — see [`docs/AI_ASSISTED_DEVELOPMENT.md`](docs/AI_ASSISTED_DEVELOPMENT.md).
-- **Versioning clarity (`v0.1.0` vs. `0.2.0`):** The public GitHub release is **`v0.1.0`**, while the internal module attribute `nac_validator.__version__` remains `"0.2.0"` because the audited functional core was frozen byte-for-byte without modification.
-- **Residual operational notes from independent audit:** File-level `os.symlink` pre-existing target test inside `--out-dir` was not executed on Windows without elevated privileges (code guard is implemented and pending verification on Linux/WSL); abrupt `SIGKILL` / `TerminateProcess` during file commit fails closed leaving a named `.<stem>.nac.lock` file requiring manual cleanup.
 
 ---
 

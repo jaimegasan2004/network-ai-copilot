@@ -52,6 +52,12 @@ def _warn_if_stale_files(preexisting: list[Path]) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    effective_argv = list(sys.argv[1:] if argv is None else argv)
+    if effective_argv and effective_argv[0] == "explain":
+        from .copilot.cli_explain import run_explain_cli
+
+        return run_explain_cli(effective_argv[1:])
+
     parser = argparse.ArgumentParser(
         prog="nac_validator",
         description=(
