@@ -1,0 +1,10 @@
+Network AI Copilot
+Copyright 2026 Jaime García Sánchez
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-Party Attributions (Referenced Externally, Not Redistributed):
+- Batfish and Pybatfish (https://www.batfish.org/), licensed under the Apache License, Version 2.0.
+- Python ecosystem dependencies listed in requirements.txt / requirements-lock.txt
+  (pandas, numpy, requests, PyYAML, deepdiff, and transitive libraries) are installed
+  externally via pip under their respective open-source licenses (Apache-2.0, MIT, BSD-3-Clause, MPL-2.0).

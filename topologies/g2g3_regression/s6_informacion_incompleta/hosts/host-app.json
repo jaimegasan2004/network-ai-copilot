@@ -1,0 +1,10 @@
+{
+  "hostname": "host-app",
+  "hostInterfaces": {
+    "eth0": {
+      "name": "eth0",
+      "prefix": "192.168.30.10/24",
+      "gateway": "192.168.30.1"
+    }
+  }
+}

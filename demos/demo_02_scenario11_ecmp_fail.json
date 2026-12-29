@@ -1,0 +1,982 @@
+{
+  "metadata": {
+    "engine": "nac_validator",
+    "engine_version": "0.2.0",
+    "batfish_host": "127.0.0.1",
+    "network_name": "nac_0003_cli",
+    "run_id": "e5f30836023e",
+    "batfish_network_id": "nac_0003_cli__e5f30836023e",
+    "reference_snapshot_id": "ref__ref_ecmp_ok__e5f30836023e",
+    "candidate_snapshot_id": "cand__cand_ecmp_partial_block__e5f30836023e",
+    "input_fingerprints": {
+      "reference_snapshot_sha256": "547b4ed9f9f75fabacbd75db891bdb2e2b8f8dc3d748b54faf765f6bd49f576a",
+      "reference_file_count": 6,
+      "reference_analyzed_files_sha256": "547b4ed9f9f75fabacbd75db891bdb2e2b8f8dc3d748b54faf765f6bd49f576a",
+      "reference_analyzed_file_count": 6,
+      "candidate_snapshot_sha256": "b70d44eb309eea9c415c0fbc18a7343b2af35c81123e42496a0e0e28b1889be5",
+      "candidate_file_count": 6,
+      "candidate_analyzed_files_sha256": "b70d44eb309eea9c415c0fbc18a7343b2af35c81123e42496a0e0e28b1889be5",
+      "candidate_analyzed_file_count": 6,
+      "policy_config_sha256": "281f3c484597b5fa5f7b695ff0de540942469fd1e962c46bd769187d77bb3ad6",
+      "staged_integrity_verified": true
+    },
+    "timings_seconds": {
+      "reference_init": 0.116,
+      "candidate_init": 0.122,
+      "total": 4.107
+    },
+    "deterministic_sha256": "dca4ecaf9a2bfe6ed465ad61c32ccab885f31ba86c65ca671fedfdb03cd03a64"
+  },
+  "result": {
+    "policy_set_name": "branch_ecmp_policy",
+    "policy_set_description": "Política para la nueva topología sintética de 4 routers con ECMP (gw-hq, core-a, core-b, gw-branch), direccionamiento 172.16.x.x y filtro de salida ACL_BRANCH_OUT.",
+    "max_traces": 256,
+    "reference_snapshot": "ref_ecmp_ok",
+    "candidate_snapshot": "cand_ecmp_partial_block",
+    "versions": {
+      "python": "3.14.1",
+      "pybatfish": "2026.09.17.3748",
+      "pandas": "3.1.2",
+      "batfish_components": {
+        "Batfish": "2026.08.27.3685",
+        "api_version": "0.0.0"
+      }
+    },
+    "summary": {
+      "overall_status": "FAIL",
+      "change_verdict": "FAIL_NEW_REGRESSION",
+      "candidate_compliance_status": "FAIL",
+      "reference_compliance_status": "PASS",
+      "change_impact_statement": "Regresión(es) nueva(s) demostrada(s) en candidato: ['B2_HTTP_ALLOW'].",
+      "policy_status_counts": {
+        "PASS": 2,
+        "FAIL": 1,
+        "UNKNOWN": 0
+      },
+      "reference_policy_status_counts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "UNKNOWN": 0
+      },
+      "reference_complete": true,
+      "candidate_complete": true,
+      "has_uncertainties": false,
+      "has_functional_diff": true,
+      "native_differential_diff_detected": true,
+      "policy_impact_detected": true,
+      "functional_diff_sources": [
+        "interface_filter_attachment_changes",
+        "policy_behavior_changes"
+      ],
+      "failed_differential_queries": [],
+      "incomplete_or_skipped_differential_queries": [
+        "compare_filters"
+      ],
+      "new_regressions": [
+        "B2_HTTP_ALLOW"
+      ],
+      "preexisting_violations": [],
+      "remediated_policies": [],
+      "unchanged_compliant": [
+        "B1_SSH_ALLOW",
+        "B3_RDP_DENY"
+      ],
+      "unknown_policies": [],
+      "candidate_unknown_policies": [],
+      "reference_unknown_policies": [],
+      "indeterminate_comparisons": []
+    },
+    "completeness": {
+      "reference": {
+        "snapshot": "ref_ecmp_ok",
+        "complete": true,
+        "present_nodes": [
+          "core-a",
+          "core-b",
+          "gw-branch",
+          "gw-hq",
+          "host-branch",
+          "host-hq"
+        ],
+        "missing_nodes": [],
+        "missing_filters": [],
+        "disconnected_hosts": [],
+        "bad_parse_files": [],
+        "relevant_parse_warnings_count": 0,
+        "init_issues_count": 0,
+        "undefined_references_count": 0,
+        "issues": []
+      },
+      "candidate": {
+        "snapshot": "cand_ecmp_partial_block",
+        "complete": true,
+        "present_nodes": [
+          "core-a",
+          "core-b",
+          "gw-branch",
+          "gw-hq",
+          "host-branch",
+          "host-hq"
+        ],
+        "missing_nodes": [],
+        "missing_filters": [],
+        "disconnected_hosts": [],
+        "bad_parse_files": [],
+        "relevant_parse_warnings_count": 0,
+        "init_issues_count": 0,
+        "undefined_references_count": 0,
+        "issues": []
+      }
+    },
+    "snapshot_metrics": {
+      "reference": {
+        "nodes": 6,
+        "interfaces": 16,
+        "l3_edges": 12,
+        "ospf_sessions": 8,
+        "routes": 62
+      },
+      "candidate": {
+        "nodes": 6,
+        "interfaces": 16,
+        "l3_edges": 12,
+        "ospf_sessions": 8,
+        "routes": 62
+      }
+    },
+    "policies": [
+      {
+        "id": "B1_SSH_ALLOW",
+        "description": "Permitir gestión SSH (TCP/22) desde host-hq (172.16.10.20) hacia host-branch (172.16.40.20)",
+        "category": "connectivity",
+        "expected_action": "allow",
+        "deny_enforcement": null,
+        "flow_spec": {
+          "start_location": "host-hq",
+          "src_ip": "172.16.10.20",
+          "dst_ip": "172.16.40.20",
+          "protocol": "TCP",
+          "dst_port": 22,
+          "expected_dst_node": null
+        },
+        "reference": {
+          "status": "PASS",
+          "reason": "Todas las trazas (2/2) terminaron en ACCEPTED.",
+          "trace_count": 2,
+          "retrieved_trace_count": 2,
+          "available_trace_count": 2,
+          "coverage_complete": true,
+          "coverage_issues": [],
+          "flow_identity_verified": true,
+          "flow_identity_issues": [],
+          "effective_headers": [
+            {
+              "ingress_node": "host-hq",
+              "ingress_interface": null,
+              "ingress_vrf": "default",
+              "src_ip": "172.16.10.20",
+              "dst_ip": "172.16.40.20",
+              "ip_protocol": "TCP",
+              "src_port": 49152,
+              "dst_port": 22,
+              "icmp_code": null,
+              "icmp_type": null
+            }
+          ],
+          "observed_final_nodes": [
+            "host-branch"
+          ],
+          "observed_deny_filters": [],
+          "dispositions": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "unique_dispositions": [
+            "ACCEPTED"
+          ],
+          "all_traces_consistent": true
+        },
+        "candidate": {
+          "status": "PASS",
+          "reason": "Todas las trazas (2/2) terminaron en ACCEPTED.",
+          "trace_count": 2,
+          "retrieved_trace_count": 2,
+          "available_trace_count": 2,
+          "coverage_complete": true,
+          "coverage_issues": [],
+          "flow_identity_verified": true,
+          "flow_identity_issues": [],
+          "effective_headers": [
+            {
+              "ingress_node": "host-hq",
+              "ingress_interface": null,
+              "ingress_vrf": "default",
+              "src_ip": "172.16.10.20",
+              "dst_ip": "172.16.40.20",
+              "ip_protocol": "TCP",
+              "src_port": 49152,
+              "dst_port": 22,
+              "icmp_code": null,
+              "icmp_type": null
+            }
+          ],
+          "observed_final_nodes": [
+            "host-branch"
+          ],
+          "observed_deny_filters": [],
+          "dispositions": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "unique_dispositions": [
+            "ACCEPTED"
+          ],
+          "all_traces_consistent": true
+        },
+        "change_classification": "UNCHANGED_COMPLIANT",
+        "evidence": {
+          "reference_traces": [
+            "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)",
+            "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+          ],
+          "candidate_traces": [
+            "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)",
+            "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  PERMITTED(ACL_CORE_B_BLOCK_HTTP (INGRESS_FILTER))\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+          ],
+          "reference_flows": [
+            {
+              "flow_str": "start=host-hq [172.16.10.20:49152->172.16.40.20:22 TCP (SYN)]",
+              "effective_header": {
+                "ingress_node": "host-hq",
+                "ingress_interface": null,
+                "ingress_vrf": "default",
+                "src_ip": "172.16.10.20",
+                "dst_ip": "172.16.40.20",
+                "ip_protocol": "TCP",
+                "src_port": 49152,
+                "dst_port": 22,
+                "icmp_code": null,
+                "icmp_type": null
+              },
+              "available_trace_count": 2,
+              "retrieved_trace_count": 2,
+              "coverage_complete": true,
+              "coverage_status": "COMPLETE",
+              "coverage_issues": [],
+              "dispositions": [
+                "ACCEPTED",
+                "ACCEPTED"
+              ],
+              "traces": [
+                {
+                  "disposition": "ACCEPTED",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-a",
+                    "gw-branch",
+                    "host-branch"
+                  ],
+                  "final_node": "host-branch",
+                  "final_interface": "eth0",
+                  "deny_attribution": null,
+                  "permitted_filters": [
+                    {
+                      "node": "gw-branch",
+                      "interface": "GigabitEthernet0/2",
+                      "filter_name": "ACL_BRANCH_OUT",
+                      "direction": "out",
+                      "filter_type": "EGRESS_FILTER"
+                    }
+                  ],
+                  "text": "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+                },
+                {
+                  "disposition": "ACCEPTED",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-b",
+                    "gw-branch",
+                    "host-branch"
+                  ],
+                  "final_node": "host-branch",
+                  "final_interface": "eth0",
+                  "deny_attribution": null,
+                  "permitted_filters": [
+                    {
+                      "node": "gw-branch",
+                      "interface": "GigabitEthernet0/2",
+                      "filter_name": "ACL_BRANCH_OUT",
+                      "direction": "out",
+                      "filter_type": "EGRESS_FILTER"
+                    }
+                  ],
+                  "text": "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+                }
+              ]
+            }
+          ],
+          "candidate_flows": [
+            {
+              "flow_str": "start=host-hq [172.16.10.20:49152->172.16.40.20:22 TCP (SYN)]",
+              "effective_header": {
+                "ingress_node": "host-hq",
+                "ingress_interface": null,
+                "ingress_vrf": "default",
+                "src_ip": "172.16.10.20",
+                "dst_ip": "172.16.40.20",
+                "ip_protocol": "TCP",
+                "src_port": 49152,
+                "dst_port": 22,
+                "icmp_code": null,
+                "icmp_type": null
+              },
+              "available_trace_count": 2,
+              "retrieved_trace_count": 2,
+              "coverage_complete": true,
+              "coverage_status": "COMPLETE",
+              "coverage_issues": [],
+              "dispositions": [
+                "ACCEPTED",
+                "ACCEPTED"
+              ],
+              "traces": [
+                {
+                  "disposition": "ACCEPTED",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-a",
+                    "gw-branch",
+                    "host-branch"
+                  ],
+                  "final_node": "host-branch",
+                  "final_interface": "eth0",
+                  "deny_attribution": null,
+                  "permitted_filters": [
+                    {
+                      "node": "gw-branch",
+                      "interface": "GigabitEthernet0/2",
+                      "filter_name": "ACL_BRANCH_OUT",
+                      "direction": "out",
+                      "filter_type": "EGRESS_FILTER"
+                    }
+                  ],
+                  "text": "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+                },
+                {
+                  "disposition": "ACCEPTED",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-b",
+                    "gw-branch",
+                    "host-branch"
+                  ],
+                  "final_node": "host-branch",
+                  "final_interface": "eth0",
+                  "deny_attribution": null,
+                  "permitted_filters": [
+                    {
+                      "node": "core-b",
+                      "interface": "GigabitEthernet0/0",
+                      "filter_name": "ACL_CORE_B_BLOCK_HTTP",
+                      "direction": "in",
+                      "filter_type": "INGRESS_FILTER"
+                    },
+                    {
+                      "node": "gw-branch",
+                      "interface": "GigabitEthernet0/2",
+                      "filter_name": "ACL_BRANCH_OUT",
+                      "direction": "out",
+                      "filter_type": "EGRESS_FILTER"
+                    }
+                  ],
+                  "text": "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  PERMITTED(ACL_CORE_B_BLOCK_HTTP (INGRESS_FILTER))\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+                }
+              ]
+            }
+          ],
+          "differential_reachability_status": "EXECUTED",
+          "differential_reachability_rows": [],
+          "differential_reachability_count": 0
+        }
+      },
+      {
+        "id": "B2_HTTP_ALLOW",
+        "description": "Permitir portal interno HTTP (TCP/80) desde host-hq hacia host-branch por todos los caminos ECMP",
+        "category": "connectivity",
+        "expected_action": "allow",
+        "deny_enforcement": null,
+        "flow_spec": {
+          "start_location": "host-hq",
+          "src_ip": "172.16.10.20",
+          "dst_ip": "172.16.40.20",
+          "protocol": "TCP",
+          "dst_port": 80,
+          "expected_dst_node": null
+        },
+        "reference": {
+          "status": "PASS",
+          "reason": "Todas las trazas (2/2) terminaron en ACCEPTED.",
+          "trace_count": 2,
+          "retrieved_trace_count": 2,
+          "available_trace_count": 2,
+          "coverage_complete": true,
+          "coverage_issues": [],
+          "flow_identity_verified": true,
+          "flow_identity_issues": [],
+          "effective_headers": [
+            {
+              "ingress_node": "host-hq",
+              "ingress_interface": null,
+              "ingress_vrf": "default",
+              "src_ip": "172.16.10.20",
+              "dst_ip": "172.16.40.20",
+              "ip_protocol": "TCP",
+              "src_port": 49152,
+              "dst_port": 80,
+              "icmp_code": null,
+              "icmp_type": null
+            }
+          ],
+          "observed_final_nodes": [
+            "host-branch"
+          ],
+          "observed_deny_filters": [],
+          "dispositions": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "unique_dispositions": [
+            "ACCEPTED"
+          ],
+          "all_traces_consistent": true
+        },
+        "candidate": {
+          "status": "FAIL",
+          "reason": "Fallo parcial multicamino (ECMP): 1/2 trazas ACCEPTED, pero 1/2 fallaron de forma concluyente (['DENIED_IN']).",
+          "trace_count": 2,
+          "retrieved_trace_count": 2,
+          "available_trace_count": 2,
+          "coverage_complete": true,
+          "coverage_issues": [],
+          "flow_identity_verified": true,
+          "flow_identity_issues": [],
+          "effective_headers": [
+            {
+              "ingress_node": "host-hq",
+              "ingress_interface": null,
+              "ingress_vrf": "default",
+              "src_ip": "172.16.10.20",
+              "dst_ip": "172.16.40.20",
+              "ip_protocol": "TCP",
+              "src_port": 49152,
+              "dst_port": 80,
+              "icmp_code": null,
+              "icmp_type": null
+            }
+          ],
+          "observed_final_nodes": [
+            "core-b",
+            "host-branch"
+          ],
+          "observed_deny_filters": [
+            {
+              "node": "core-b",
+              "interface": "GigabitEthernet0/0",
+              "filter_name": "ACL_CORE_B_BLOCK_HTTP",
+              "direction": "in",
+              "filter_type": "INGRESS_FILTER"
+            }
+          ],
+          "dispositions": [
+            "ACCEPTED",
+            "DENIED_IN"
+          ],
+          "unique_dispositions": [
+            "ACCEPTED",
+            "DENIED_IN"
+          ],
+          "all_traces_consistent": false
+        },
+        "change_classification": "NEW_REGRESSION",
+        "evidence": {
+          "reference_traces": [
+            "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)",
+            "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+          ],
+          "candidate_traces": [
+            "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)",
+            "DENIED_IN\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  DENIED(ACL_CORE_B_BLOCK_HTTP (INGRESS_FILTER))"
+          ],
+          "reference_flows": [
+            {
+              "flow_str": "start=host-hq [172.16.10.20:49152->172.16.40.20:80 TCP (SYN)]",
+              "effective_header": {
+                "ingress_node": "host-hq",
+                "ingress_interface": null,
+                "ingress_vrf": "default",
+                "src_ip": "172.16.10.20",
+                "dst_ip": "172.16.40.20",
+                "ip_protocol": "TCP",
+                "src_port": 49152,
+                "dst_port": 80,
+                "icmp_code": null,
+                "icmp_type": null
+              },
+              "available_trace_count": 2,
+              "retrieved_trace_count": 2,
+              "coverage_complete": true,
+              "coverage_status": "COMPLETE",
+              "coverage_issues": [],
+              "dispositions": [
+                "ACCEPTED",
+                "ACCEPTED"
+              ],
+              "traces": [
+                {
+                  "disposition": "ACCEPTED",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-a",
+                    "gw-branch",
+                    "host-branch"
+                  ],
+                  "final_node": "host-branch",
+                  "final_interface": "eth0",
+                  "deny_attribution": null,
+                  "permitted_filters": [
+                    {
+                      "node": "gw-branch",
+                      "interface": "GigabitEthernet0/2",
+                      "filter_name": "ACL_BRANCH_OUT",
+                      "direction": "out",
+                      "filter_type": "EGRESS_FILTER"
+                    }
+                  ],
+                  "text": "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+                },
+                {
+                  "disposition": "ACCEPTED",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-b",
+                    "gw-branch",
+                    "host-branch"
+                  ],
+                  "final_node": "host-branch",
+                  "final_interface": "eth0",
+                  "deny_attribution": null,
+                  "permitted_filters": [
+                    {
+                      "node": "gw-branch",
+                      "interface": "GigabitEthernet0/2",
+                      "filter_name": "ACL_BRANCH_OUT",
+                      "direction": "out",
+                      "filter_type": "EGRESS_FILTER"
+                    }
+                  ],
+                  "text": "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+                }
+              ]
+            }
+          ],
+          "candidate_flows": [
+            {
+              "flow_str": "start=host-hq [172.16.10.20:49152->172.16.40.20:80 TCP (SYN)]",
+              "effective_header": {
+                "ingress_node": "host-hq",
+                "ingress_interface": null,
+                "ingress_vrf": "default",
+                "src_ip": "172.16.10.20",
+                "dst_ip": "172.16.40.20",
+                "ip_protocol": "TCP",
+                "src_port": 49152,
+                "dst_port": 80,
+                "icmp_code": null,
+                "icmp_type": null
+              },
+              "available_trace_count": 2,
+              "retrieved_trace_count": 2,
+              "coverage_complete": true,
+              "coverage_status": "COMPLETE",
+              "coverage_issues": [],
+              "dispositions": [
+                "ACCEPTED",
+                "DENIED_IN"
+              ],
+              "traces": [
+                {
+                  "disposition": "ACCEPTED",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-a",
+                    "gw-branch",
+                    "host-branch"
+                  ],
+                  "final_node": "host-branch",
+                  "final_interface": "eth0",
+                  "deny_attribution": null,
+                  "permitted_filters": [
+                    {
+                      "node": "gw-branch",
+                      "interface": "GigabitEthernet0/2",
+                      "filter_name": "ACL_BRANCH_OUT",
+                      "direction": "out",
+                      "filter_type": "EGRESS_FILTER"
+                    }
+                  ],
+                  "text": "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+                },
+                {
+                  "disposition": "DENIED_IN",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-b"
+                  ],
+                  "final_node": "core-b",
+                  "final_interface": "GigabitEthernet0/0",
+                  "deny_attribution": {
+                    "node": "core-b",
+                    "interface": "GigabitEthernet0/0",
+                    "filter_name": "ACL_CORE_B_BLOCK_HTTP",
+                    "direction": "in",
+                    "filter_type": "INGRESS_FILTER"
+                  },
+                  "permitted_filters": [],
+                  "text": "DENIED_IN\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  DENIED(ACL_CORE_B_BLOCK_HTTP (INGRESS_FILTER))"
+                }
+              ]
+            }
+          ],
+          "differential_reachability_status": "EXECUTED",
+          "differential_reachability_rows": [],
+          "differential_reachability_count": 0
+        }
+      },
+      {
+        "id": "B3_RDP_DENY",
+        "description": "Bloquear RDP (TCP/3389) desde host-hq hacia host-branch mediante ACL_BRANCH_OUT",
+        "category": "security",
+        "expected_action": "deny",
+        "deny_enforcement": {
+          "deny_mode": "any_filter",
+          "expected_acl": null
+        },
+        "flow_spec": {
+          "start_location": "host-hq",
+          "src_ip": "172.16.10.20",
+          "dst_ip": "172.16.40.20",
+          "protocol": "TCP",
+          "dst_port": 3389,
+          "expected_dst_node": null
+        },
+        "reference": {
+          "status": "PASS",
+          "reason": "Bloqueo explícito verificado por filtro en todas las trazas (2/2: ['DENIED_OUT']). [filtros observados: gw-branch[GigabitEthernet0/2]/ACL_BRANCH_OUT(out)]",
+          "trace_count": 2,
+          "retrieved_trace_count": 2,
+          "available_trace_count": 2,
+          "coverage_complete": true,
+          "coverage_issues": [],
+          "flow_identity_verified": true,
+          "flow_identity_issues": [],
+          "effective_headers": [
+            {
+              "ingress_node": "host-hq",
+              "ingress_interface": null,
+              "ingress_vrf": "default",
+              "src_ip": "172.16.10.20",
+              "dst_ip": "172.16.40.20",
+              "ip_protocol": "TCP",
+              "src_port": 49152,
+              "dst_port": 3389,
+              "icmp_code": null,
+              "icmp_type": null
+            }
+          ],
+          "observed_final_nodes": [
+            "gw-branch"
+          ],
+          "observed_deny_filters": [
+            {
+              "node": "gw-branch",
+              "interface": "GigabitEthernet0/2",
+              "filter_name": "ACL_BRANCH_OUT",
+              "direction": "out",
+              "filter_type": "EGRESS_FILTER"
+            }
+          ],
+          "dispositions": [
+            "DENIED_OUT",
+            "DENIED_OUT"
+          ],
+          "unique_dispositions": [
+            "DENIED_OUT"
+          ],
+          "all_traces_consistent": true
+        },
+        "candidate": {
+          "status": "PASS",
+          "reason": "Bloqueo explícito verificado por filtro en todas las trazas (2/2: ['DENIED_OUT']). [filtros observados: gw-branch[GigabitEthernet0/2]/ACL_BRANCH_OUT(out)]",
+          "trace_count": 2,
+          "retrieved_trace_count": 2,
+          "available_trace_count": 2,
+          "coverage_complete": true,
+          "coverage_issues": [],
+          "flow_identity_verified": true,
+          "flow_identity_issues": [],
+          "effective_headers": [
+            {
+              "ingress_node": "host-hq",
+              "ingress_interface": null,
+              "ingress_vrf": "default",
+              "src_ip": "172.16.10.20",
+              "dst_ip": "172.16.40.20",
+              "ip_protocol": "TCP",
+              "src_port": 49152,
+              "dst_port": 3389,
+              "icmp_code": null,
+              "icmp_type": null
+            }
+          ],
+          "observed_final_nodes": [
+            "gw-branch"
+          ],
+          "observed_deny_filters": [
+            {
+              "node": "gw-branch",
+              "interface": "GigabitEthernet0/2",
+              "filter_name": "ACL_BRANCH_OUT",
+              "direction": "out",
+              "filter_type": "EGRESS_FILTER"
+            }
+          ],
+          "dispositions": [
+            "DENIED_OUT",
+            "DENIED_OUT"
+          ],
+          "unique_dispositions": [
+            "DENIED_OUT"
+          ],
+          "all_traces_consistent": true
+        },
+        "change_classification": "UNCHANGED_COMPLIANT",
+        "evidence": {
+          "reference_traces": [
+            "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))",
+            "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))"
+          ],
+          "candidate_traces": [
+            "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))",
+            "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  PERMITTED(ACL_CORE_B_BLOCK_HTTP (INGRESS_FILTER))\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))"
+          ],
+          "reference_flows": [
+            {
+              "flow_str": "start=host-hq [172.16.10.20:49152->172.16.40.20:3389 TCP (SYN)]",
+              "effective_header": {
+                "ingress_node": "host-hq",
+                "ingress_interface": null,
+                "ingress_vrf": "default",
+                "src_ip": "172.16.10.20",
+                "dst_ip": "172.16.40.20",
+                "ip_protocol": "TCP",
+                "src_port": 49152,
+                "dst_port": 3389,
+                "icmp_code": null,
+                "icmp_type": null
+              },
+              "available_trace_count": 2,
+              "retrieved_trace_count": 2,
+              "coverage_complete": true,
+              "coverage_status": "COMPLETE",
+              "coverage_issues": [],
+              "dispositions": [
+                "DENIED_OUT",
+                "DENIED_OUT"
+              ],
+              "traces": [
+                {
+                  "disposition": "DENIED_OUT",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-a",
+                    "gw-branch"
+                  ],
+                  "final_node": "gw-branch",
+                  "final_interface": "GigabitEthernet0/2",
+                  "deny_attribution": {
+                    "node": "gw-branch",
+                    "interface": "GigabitEthernet0/2",
+                    "filter_name": "ACL_BRANCH_OUT",
+                    "direction": "out",
+                    "filter_type": "EGRESS_FILTER"
+                  },
+                  "permitted_filters": [],
+                  "text": "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))"
+                },
+                {
+                  "disposition": "DENIED_OUT",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-b",
+                    "gw-branch"
+                  ],
+                  "final_node": "gw-branch",
+                  "final_interface": "GigabitEthernet0/2",
+                  "deny_attribution": {
+                    "node": "gw-branch",
+                    "interface": "GigabitEthernet0/2",
+                    "filter_name": "ACL_BRANCH_OUT",
+                    "direction": "out",
+                    "filter_type": "EGRESS_FILTER"
+                  },
+                  "permitted_filters": [],
+                  "text": "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))"
+                }
+              ]
+            }
+          ],
+          "candidate_flows": [
+            {
+              "flow_str": "start=host-hq [172.16.10.20:49152->172.16.40.20:3389 TCP (SYN)]",
+              "effective_header": {
+                "ingress_node": "host-hq",
+                "ingress_interface": null,
+                "ingress_vrf": "default",
+                "src_ip": "172.16.10.20",
+                "dst_ip": "172.16.40.20",
+                "ip_protocol": "TCP",
+                "src_port": 49152,
+                "dst_port": 3389,
+                "icmp_code": null,
+                "icmp_type": null
+              },
+              "available_trace_count": 2,
+              "retrieved_trace_count": 2,
+              "coverage_complete": true,
+              "coverage_status": "COMPLETE",
+              "coverage_issues": [],
+              "dispositions": [
+                "DENIED_OUT",
+                "DENIED_OUT"
+              ],
+              "traces": [
+                {
+                  "disposition": "DENIED_OUT",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-a",
+                    "gw-branch"
+                  ],
+                  "final_node": "gw-branch",
+                  "final_interface": "GigabitEthernet0/2",
+                  "deny_attribution": {
+                    "node": "gw-branch",
+                    "interface": "GigabitEthernet0/2",
+                    "filter_name": "ACL_BRANCH_OUT",
+                    "direction": "out",
+                    "filter_type": "EGRESS_FILTER"
+                  },
+                  "permitted_filters": [],
+                  "text": "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))"
+                },
+                {
+                  "disposition": "DENIED_OUT",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-b",
+                    "gw-branch"
+                  ],
+                  "final_node": "gw-branch",
+                  "final_interface": "GigabitEthernet0/2",
+                  "deny_attribution": {
+                    "node": "gw-branch",
+                    "interface": "GigabitEthernet0/2",
+                    "filter_name": "ACL_BRANCH_OUT",
+                    "direction": "out",
+                    "filter_type": "EGRESS_FILTER"
+                  },
+                  "permitted_filters": [
+                    {
+                      "node": "core-b",
+                      "interface": "GigabitEthernet0/0",
+                      "filter_name": "ACL_CORE_B_BLOCK_HTTP",
+                      "direction": "in",
+                      "filter_type": "INGRESS_FILTER"
+                    }
+                  ],
+                  "text": "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  PERMITTED(ACL_CORE_B_BLOCK_HTTP (INGRESS_FILTER))\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))"
+                }
+              ]
+            }
+          ],
+          "differential_reachability_status": "EXECUTED",
+          "differential_reachability_rows": [],
+          "differential_reachability_count": 0
+        }
+      }
+    ],
+    "differential": {
+      "query_statuses": {
+        "differential_reachability": {
+          "status": "EXECUTED",
+          "details": "3/3 políticas consultadas."
+        },
+        "compare_filters": {
+          "status": "INCOMPLETE",
+          "details": "Alcance acotado a compare_filter_nodes=['gw-branch'] / compare_filter_names=['ACL_BRANCH_OUT'] (no cubre filtros nuevos ni nodos fuera del alcance)."
+        },
+        "routes_differential": {
+          "status": "EXECUTED",
+          "details": "Ejecutada sobre el inventario completo común."
+        },
+        "interface_properties_differential": {
+          "status": "EXECUTED",
+          "details": "Ejecutada sobre todas las interfaces comunes (filtros in/out, estado y Description)."
+        }
+      },
+      "total_differential_reachability_rows": 0,
+      "compare_filters": {
+        "status": "INCOMPLETE",
+        "scope": "RESTRICTED",
+        "details": "Alcance acotado a compare_filter_nodes=['gw-branch'] / compare_filter_names=['ACL_BRANCH_OUT'] (no cubre filtros nuevos ni nodos fuera del alcance).",
+        "row_count": 0,
+        "rows": []
+      },
+      "routes_differential": {
+        "status": "EXECUTED",
+        "details": "Ejecutada sobre el inventario completo común.",
+        "row_count": 0,
+        "rows": []
+      },
+      "interface_properties_differential": {
+        "status": "EXECUTED",
+        "details": "Ejecutada sobre todas las interfaces comunes (filtros in/out, estado y Description).",
+        "row_count": 1,
+        "filter_attachment_changes_count": 1,
+        "filter_attachment_changes": [
+          {
+            "interface": "core-b[GigabitEthernet0/0]",
+            "direction": "in",
+            "reference_filter": null,
+            "candidate_filter": "ACL_CORE_B_BLOCK_HTTP"
+          }
+        ],
+        "functional_interface_changes_count": 0,
+        "functional_interface_changes": [],
+        "description_changed_interfaces": []
+      }
+    }
+  }
+}

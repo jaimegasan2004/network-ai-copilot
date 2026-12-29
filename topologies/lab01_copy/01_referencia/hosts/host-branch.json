@@ -1,0 +1,10 @@
+{
+  "hostname": "host-branch",
+  "hostInterfaces": {
+    "eth0": {
+      "name": "eth0",
+      "prefix": "172.16.40.20/24",
+      "gateway": "172.16.40.1"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "name": "branch_ecmp_policy",
+  "description": "Política para la nueva topología sintética de 4 routers con ECMP (gw-hq, core-a, core-b, gw-branch), direccionamiento 172.16.x.x y filtro de salida ACL_BRANCH_OUT.",
+  "inventory": {
+    "required_nodes": ["gw-hq", "core-a", "core-b", "gw-branch", "host-hq", "host-branch"],
+    "required_connected_hosts": ["host-hq", "host-branch"],
+    "required_filters": [
+      {
+        "interface": "gw-branch[GigabitEthernet0/2]",
+        "filter_name": "ACL_BRANCH_OUT",
+        "direction": "out"
+      }
+    ]
+  },
+  "completeness_rules": {
+    "fail_on_parse_errors": true,
+    "fail_on_parse_warnings": true,
+    "fail_on_init_issues": true,
+    "fail_on_undefined_references": true,
+    "ignored_parse_warning_substrings": []
+  },
+  "differential_options": {
+    "compare_filter_nodes": ["gw-branch"],
+    "compare_filter_names": ["ACL_BRANCH_OUT"]
+  },
+  "policies": [
+    {
+      "id": "B1_SSH_ALLOW",
+      "description": "Permitir gestión SSH (TCP/22) desde host-hq (172.16.10.20) hacia host-branch (172.16.40.20)",
+      "category": "connectivity",
+      "start_location": "host-hq",
+      "src_ip": "172.16.10.20",
+      "dst_ip": "172.16.40.20",
+      "protocol": "TCP",
+      "dst_port": 22,
+      "expected_action": "allow"
+    },
+    {
+      "id": "B2_HTTP_ALLOW",
+      "description": "Permitir portal interno HTTP (TCP/80) desde host-hq hacia host-branch por todos los caminos ECMP",
+      "category": "connectivity",
+      "start_location": "host-hq",
+      "src_ip": "172.16.10.20",
+      "dst_ip": "172.16.40.20",
+      "protocol": "TCP",
+      "dst_port": 80,
+      "expected_action": "allow"
+    },
+    {
+      "id": "B3_RDP_DENY",
+      "description": "Bloquear RDP (TCP/3389) desde host-hq hacia host-branch mediante ACL_BRANCH_OUT",
+      "category": "security",
+      "start_location": "host-hq",
+      "src_ip": "172.16.10.20",
+      "dst_ip": "172.16.40.20",
+      "protocol": "TCP",
+      "dst_port": 3389,
+      "expected_action": "deny"
+    }
+  ]
+}

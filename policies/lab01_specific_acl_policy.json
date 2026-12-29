@@ -1,0 +1,89 @@
+{
+  "name": "lab01_specific_acl_policy",
+  "description": "Variante explícita M03 de LAB-01: migrar HTTP (80) a HTTPS (443) exigiendo identidad de destino host-branch y bloqueo explícito en gw-branch[GigabitEthernet0/2] ACL_BRANCH_OUT (out).",
+  "max_traces": 256,
+  "inventory": {
+    "required_nodes": ["gw-hq", "core-a", "core-b", "gw-branch", "host-hq", "host-branch"],
+    "required_connected_hosts": ["host-hq", "host-branch"],
+    "required_filters": [
+      {
+        "interface": "gw-branch[GigabitEthernet0/2]",
+        "filter_name": "ACL_BRANCH_OUT",
+        "direction": "out"
+      }
+    ]
+  },
+  "completeness_rules": {
+    "fail_on_parse_errors": true,
+    "fail_on_parse_warnings": true,
+    "fail_on_init_issues": true,
+    "fail_on_undefined_references": true,
+    "ignored_parse_warning_substrings": []
+  },
+  "differential_options": {
+    "compare_filter_nodes": ["gw-branch"],
+    "compare_filter_names": ["ACL_BRANCH_OUT"]
+  },
+  "policies": [
+    {
+      "id": "L1_SSH_ALLOW",
+      "description": "Permitir SSH (TCP/22) desde host-hq hacia host-branch por todos los caminos ECMP",
+      "category": "connectivity",
+      "start_location": "host-hq",
+      "src_ip": "172.16.10.20",
+      "dst_ip": "172.16.40.20",
+      "protocol": "TCP",
+      "dst_port": 22,
+      "expected_action": "allow",
+      "expected_dst_node": "host-branch"
+    },
+    {
+      "id": "L2_HTTPS_ALLOW",
+      "description": "Permitir HTTPS (TCP/443) desde host-hq hacia host-branch por todos los caminos ECMP",
+      "category": "connectivity",
+      "start_location": "host-hq",
+      "src_ip": "172.16.10.20",
+      "dst_ip": "172.16.40.20",
+      "protocol": "TCP",
+      "dst_port": 443,
+      "expected_action": "allow",
+      "expected_dst_node": "host-branch"
+    },
+    {
+      "id": "L3_HTTP_DENY",
+      "description": "Bloquear HTTP (TCP/80) exigiendo ACL_BRANCH_OUT en salida de gw-branch[GigabitEthernet0/2]",
+      "category": "security",
+      "start_location": "host-hq",
+      "src_ip": "172.16.10.20",
+      "dst_ip": "172.16.40.20",
+      "protocol": "TCP",
+      "dst_port": 80,
+      "expected_action": "deny",
+      "deny_mode": "specific_acl",
+      "expected_acl": {
+        "node": "gw-branch",
+        "interface": "GigabitEthernet0/2",
+        "filter_name": "ACL_BRANCH_OUT",
+        "direction": "out"
+      }
+    },
+    {
+      "id": "L4_RDP_DENY",
+      "description": "Bloquear RDP (TCP/3389) exigiendo ACL_BRANCH_OUT en salida de gw-branch[GigabitEthernet0/2]",
+      "category": "security",
+      "start_location": "host-hq",
+      "src_ip": "172.16.10.20",
+      "dst_ip": "172.16.40.20",
+      "protocol": "TCP",
+      "dst_port": 3389,
+      "expected_action": "deny",
+      "deny_mode": "specific_acl",
+      "expected_acl": {
+        "node": "gw-branch",
+        "interface": "GigabitEthernet0/2",
+        "filter_name": "ACL_BRANCH_OUT",
+        "direction": "out"
+      }
+    }
+  ]
+}

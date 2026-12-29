@@ -1,0 +1,10 @@
+{
+  "hostname": "srv-datacenter",
+  "hostInterfaces": {
+    "ens3": {
+      "name": "ens3",
+      "prefix": "10.60.20.50/24",
+      "gateway": "10.60.20.1"
+    }
+  }
+}

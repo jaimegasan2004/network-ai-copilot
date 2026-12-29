@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none';">
+<title>Network AI Copilot — branch_ecmp_policy [FAIL]</title>
+<style>
+  :root {
+    --bg: #f3f6fa;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --border: #d8e1ec;
+    --text: #0f172a;
+    --muted: #526071;
+    --navy: #0f1e36;
+    --navy-light: #1e3354;
+    --pass-bg: #e7f6ee;
+    --pass-fg: #11643b;
+    --pass-bd: #9fd8ba;
+    --fail-bg: #fdecec;
+    --fail-fg: #a61b1b;
+    --fail-bd: #f3b1b1;
+    --unk-bg: #fef4e2;
+    --unk-fg: #9a5504;
+    --unk-bd: #f5ce88;
+    --rem-bg: #eaefff;
+    --rem-fg: #2643a8;
+    --rem-bd: #b5c6fa;
+    --warn-bg: #fff0e6;
+    --warn-fg: #9a3412;
+    --warn-bd: #f5be9d;
+    --radius: 10px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  code, pre, .mono { font-family: var(--mono); }
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Topbar */
+  .topbar {
+    background: var(--navy);
+    color: #f8fafc;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 7px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px; color: #fff; letter-spacing: 0.5px;
+  }
+  .brand-title { font-weight: 700; font-size: 15px; }
+  .brand-sub { font-size: 12px; color: #94a3b8; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .nav-links a {
+    color: #dbe7f5;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .nav-links a:hover { background: rgba(255, 255, 255, 0.16); text-decoration: none; }
+
+  /* Layout */
+  .container { max-width: 1360px; margin: 0 auto; padding: 22px 24px 48px; }
+  .section { margin-top: 24px; scroll-margin-top: 72px; }
+  .section-title {
+    font-size: 17px; font-weight: 700; margin: 0 0 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    color: var(--navy);
+  }
+
+  /* Verdict Banner */
+  .verdict-banner {
+    border-radius: 12px;
+    padding: 20px 24px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 18px;
+    align-items: center;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .banner-pass { border-left: 7px solid var(--pass-fg); background: linear-gradient(90deg, var(--pass-bg) 0%, #fff 28%); }
+  .banner-fail { border-left: 7px solid var(--fail-fg); background: linear-gradient(90deg, var(--fail-bg) 0%, #fff 28%); }
+  .banner-unknown { border-left: 7px solid var(--unk-fg); background: linear-gradient(90deg, var(--unk-bg) 0%, #fff 28%); }
+  .verdict-pill-lg {
+    font-size: 22px; font-weight: 800; letter-spacing: 0.6px;
+    padding: 10px 18px; border-radius: 10px; text-align: center; min-width: 130px;
+  }
+  .verdict-main h1 { margin: 0 0 4px; font-size: 20px; color: var(--navy); }
+  .verdict-code { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--navy-light); }
+  .verdict-impact { margin: 6px 0 0; color: #1e293b; font-size: 14px; }
+  .verdict-snapshots {
+    text-align: right; font-size: 12px; color: var(--muted);
+    background: var(--surface-alt); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px;
+  }
+
+  /* Cards & Grids */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+  .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #edf2f7;
+  }
+  .card-head h3 { margin: 0; font-size: 14px; color: var(--navy); }
+  .subcard {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .subcard-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .kpi-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 700; }
+  .kpi-big { font-size: 20px; font-weight: 800; margin: 6px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .count-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .kv-label { display: block; font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .kv-val { font-size: 13px; color: var(--text); word-break: break-word; }
+
+  /* Badges */
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; border: 1px solid transparent; white-space: nowrap;
+  }
+  .badge-pass { background: var(--pass-bg); color: var(--pass-fg); border-color: var(--pass-bd); }
+  .badge-fail { background: var(--fail-bg); color: var(--fail-fg); border-color: var(--fail-bd); }
+  .badge-unknown { background: var(--unk-bg); color: var(--unk-fg); border-color: var(--unk-bd); }
+  .badge-remediated { background: var(--rem-bg); color: var(--rem-fg); border-color: var(--rem-bd); }
+  .badge-warn-dark { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+  .badge-neutral { background: #eef2f6; color: #334155; border-color: #cbd5e1; }
+
+  .policy-chip {
+    display: inline-block; padding: 2px 7px; border-radius: 6px;
+    font-family: var(--mono); font-size: 11px; font-weight: 700; border: 1px solid transparent;
+    margin: 2px 2px 2px 0;
+  }
+  .transition-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 0; border-bottom: 1px dashed #edf2f7; font-size: 12px; }
+  .transition-row:last-child { border-bottom: none; }
+
+  /* Filters & Table */
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px;
+  }
+  .filter-bar input[type="search"], .filter-bar select {
+    padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 7px;
+    font-size: 13px; background: #fff; color: var(--text);
+  }
+  .filter-bar input[type="search"] { min-width: 240px; flex: 1 1 220px; }
+  .pill-group { display: flex; gap: 4px; flex-wrap: wrap; }
+  .filter-pill, .btn {
+    padding: 6px 11px; border-radius: 7px; border: 1px solid #cbd5e1;
+    background: #fff; color: #334155; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .filter-pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn:hover, .filter-pill:hover { background: #eef2f6; }
+  .filter-pill.active:hover { background: var(--navy-light); }
+  .filter-count { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: var(--surface-alt); text-align: left; padding: 10px 12px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;
+    color: var(--muted); border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid #edf2f7; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr.hidden-row { display: none; }
+  .btn-link {
+    display: inline-block; padding: 4px 9px; border-radius: 6px;
+    background: #eef4ff; color: #1e40af; font-size: 12px; font-weight: 600; border: 1px solid #c7d9fe;
+  }
+  .btn-link:hover { background: #dbe8ff; text-decoration: none; }
+
+  /* Policy Detail Cards & Traces */
+  .policy-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 12px; overflow: hidden;
+  }
+  .policy-card-summary {
+    padding: 13px 16px; cursor: pointer; list-style: none;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--surface-alt); border-bottom: 1px solid transparent;
+  }
+  .policy-card[open] .policy-card-summary { border-bottom-color: var(--border); }
+  .pol-sum-left { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .pol-sum-id { font-weight: 800; font-size: 14px; color: var(--navy); }
+  .pol-sum-desc { color: #334155; font-size: 13px; }
+  .pol-sum-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .policy-card-body { padding: 16px; }
+  .reason-txt { margin: 6px 0 8px; font-size: 13px; color: #1e293b; }
+
+  .flow-box {
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    background: #fff; margin-bottom: 10px;
+  }
+  .flow-box-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+  .meta-line { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .trace-item {
+    border-top: 1px dashed #e2e8f0; padding: 8px 0;
+  }
+  .trace-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .trace-num { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .disp-badge {
+    display: inline-block; padding: 2px 7px; border-radius: 5px;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+  }
+  .disp-accepted { background: var(--pass-bg); color: var(--pass-fg); }
+  .disp-denied { background: var(--fail-bg); color: var(--fail-fg); }
+  .disp-noroute { background: var(--unk-bg); color: var(--unk-fg); }
+  .disp-other { background: #e2e8f0; color: #334155; }
+  .hop-chain { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+  .hop-pill {
+    background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 5px;
+    padding: 1px 6px; font-family: var(--mono); font-size: 11px; color: #0f172a;
+  }
+  .hop-arrow { color: #64748b; font-weight: 700; }
+  .trace-meta-pills { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .acl-pill {
+    display: inline-block; padding: 2px 7px; border-radius: 5px;
+    font-family: var(--mono); font-size: 11px; border: 1px solid transparent;
+  }
+  .acl-deny { background: var(--fail-bg); color: var(--fail-fg); border-color: var(--fail-bd); font-weight: 700; }
+  .acl-permit { background: #eef6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  .acl-final { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+  .raw-trace { margin-top: 6px; font-size: 12px; }
+  .raw-trace summary { cursor: pointer; color: #1d4ed8; font-weight: 600; }
+  .raw-trace pre {
+    margin: 6px 0 0; padding: 10px; background: #0f172a; color: #e2e8f0;
+    border-radius: 6px; overflow-x: auto; font-size: 11px; line-height: 1.45;
+  }
+
+  /* Utilities & Notices */
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .mt-xs { margin-top: 4px; }
+  .mt-sm { margin-top: 8px; }
+  .mb-md { margin-bottom: 12px; }
+  .delta-change { color: #b45309; font-weight: 700; }
+  .empty-box { padding: 12px; border: 1px dashed var(--border); border-radius: 8px; color: var(--muted); font-size: 12px; }
+  .issue-list { margin: 6px 0 0; padding-left: 18px; font-size: 12px; }
+  .issue-list li { margin-bottom: 4px; }
+  .notice-box {
+    background: #fffbeb; border: 1px solid #f6d38b; border-left: 5px solid #b45309;
+    border-radius: var(--radius); padding: 16px 18px;
+  }
+  .notice-box h3 { margin: 0 0 8px; font-size: 15px; color: #78350f; }
+  .notice-box ul { margin: 0; padding-left: 20px; font-size: 13px; color: #451a03; }
+  .notice-box li { margin-bottom: 4px; }
+  .json-viewer {
+    max-height: 460px; overflow: auto; background: #0f172a; color: #e2e8f0;
+    padding: 14px; border-radius: 8px; font-size: 11px; line-height: 1.45; margin-top: 10px;
+  }
+  .hash-code { font-family: var(--mono); font-size: 11.5px; word-break: break-all; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; }
+
+  @media (max-width: 1024px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .verdict-banner { grid-template-columns: 1fr; }
+    .verdict-snapshots { text-align: left; }
+  }
+  @media (max-width: 720px) {
+    .kpi-grid, .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">NAC</span>
+      <div>
+        <div class="brand-title">Network AI Copilot · Informe de Validación de Cambio</div>
+        <div class="brand-sub">Motor determinista offline (Batfish + Pybatfish) · Vista local de solo lectura</div>
+      </div>
+    </div>
+    <nav class="nav-links" aria-label="Navegación del informe">
+      <a href="#resumen">Resumen</a>
+      <a href="#politicas">Políticas (3)</a>
+      <a href="#evidencias">Trazas y ACL</a>
+      <a href="#diferencial">Diferencial</a>
+      <a href="#completitud">Completitud</a>
+      <a href="#huellas">Versiones y Huellas</a>
+      <a href="#metodologia">Metodología</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- 1. VEREDICTO GLOBAL -->
+    <section id="resumen" class="section">
+      <div class="verdict-banner banner-fail">
+        <div class="verdict-pill-lg badge-fail" data-testid="overall-status">FAIL</div>
+        <div class="verdict-main">
+          <h1>branch_ecmp_policy</h1>
+          <div class="verdict-code" data-testid="change-verdict">FAIL_NEW_REGRESSION</div>
+          <p class="verdict-impact" data-testid="impact-statement">Regresión(es) nueva(s) demostrada(s) en candidato: [&#x27;B2_HTTP_ALLOW&#x27;].</p>
+          <div class="small muted mt-xs">Política para la nueva topología sintética de 4 routers con ECMP (gw-hq, core-a, core-b, gw-branch), direccionamiento 172.16.x.x y filtro de salida ACL_BRANCH_OUT.</div>
+        </div>
+        <div class="verdict-snapshots">
+          <div><strong>Referencia:</strong> <code>ref_ecmp_ok</code></div>
+          <div><strong>Candidato:</strong> <code>cand_ecmp_partial_block</code></div>
+          <div><strong>Límite trazas (<code>max_traces</code>):</strong> <code>256</code></div>
+        </div>
+      </div>
+
+      <!-- KPI CARDS -->
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-title">Cumplimiento Absoluto · Referencia</div>
+          <div class="kpi-big">
+            <span class="badge badge-pass" data-testid="ref-compliance">PASS</span>
+            <span class="badge badge-pass">Completa</span>
+          </div>
+          <div class="count-strip">
+            <span class="badge badge-pass">PASS: 3</span>
+            <span class="badge badge-fail">FAIL: 0</span>
+            <span class="badge badge-unknown">UNKNOWN: 0</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Cumplimiento Absoluto · Candidato</div>
+          <div class="kpi-big">
+            <span class="badge badge-fail" data-testid="cand-compliance">FAIL</span>
+            <span class="badge badge-pass">Completo</span>
+          </div>
+          <div class="count-strip">
+            <span class="badge badge-pass">PASS: 2</span>
+            <span class="badge badge-fail">FAIL: 1</span>
+            <span class="badge badge-unknown">UNKNOWN: 0</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Transiciones e Incertidumbres (Simultáneas)</div>
+          <div class="transition-row">
+            <span>Regresiones nuevas</span>
+            <span><a class="policy-chip badge-fail" href="#policy-detail-2" data-jump-target="policy-detail-2">B2_HTTP_ALLOW</a></span>
+          </div>
+          <div class="transition-row">
+            <span>Correcciones (Remediated)</span>
+            <span><span class="muted">Ninguna</span></span>
+          </div>
+          <div class="transition-row">
+            <span>Preexistentes</span>
+            <span><span class="muted">Ninguna</span></span>
+          </div>
+          <div class="transition-row">
+            <span>Indeterminadas (Ref/Cand)</span>
+            <span><span class="muted">Ninguna</span></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-title">Impacto Diferencial en Alcance</div>
+          <div class="kpi-big">
+            <span class="badge badge-warn-dark">
+              Diff funcional: SÍ
+            </span>
+          </div>
+          <div class="small muted">
+            Consultas nativas: <code>True</code> ·
+            Impacto políticas: <code>True</code>
+          </div>
+          <div class="mt-xs"><span class="badge badge-neutral">interface_filter_attachment_changes</span> <span class="badge badge-neutral">policy_behavior_changes</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TABLA INTERACTIVA DE POLÍTICAS -->
+    <section id="politicas" class="section">
+      <div class="section-title">
+        <span>2. Tabla de Políticas (3)</span>
+      </div>
+      <div class="filter-bar" role="region" aria-label="Filtros de políticas">
+        <input type="search" id="policy-search" placeholder="Buscar por ID, IP, puerto, ACL, motivo..." aria-label="Buscar políticas">
+        <div class="pill-group" role="group" aria-label="Filtrar por estado candidato">
+          <button type="button" class="filter-pill active" data-filter-status="ALL">Todos</button>
+          <button type="button" class="filter-pill" data-filter-status="PASS">PASS</button>
+          <button type="button" class="filter-pill" data-filter-status="FAIL">FAIL</button>
+          <button type="button" class="filter-pill" data-filter-status="UNKNOWN">UNKNOWN</button>
+        </div>
+        <select id="filter-transition" aria-label="Filtrar por transición">
+          <option value="ALL">Todas las transiciones</option>
+          <option value="UNCHANGED_COMPLIANT">UNCHANGED_COMPLIANT</option><option value="NEW_REGRESSION">NEW_REGRESSION</option>
+        </select>
+        <select id="filter-action" aria-label="Filtrar por acción esperada">
+          <option value="ALL">Acción: Todas</option>
+          <option value="allow">allow</option>
+          <option value="deny">deny</option>
+        </select>
+        <button type="button" class="btn" id="btn-reset-filters">Limpiar</button>
+        <span class="filter-count" id="policy-filter-count">Mostrando 3 de 3 políticas</span>
+      </div>
+
+      <div class="table-wrap">
+        <table id="policies-table">
+          <thead>
+            <tr>
+              <th>Política</th>
+              <th>Flujo y descripción</th>
+              <th>Esperado</th>
+              <th>Ref</th>
+              <th>Cand</th>
+              <th>Transición</th>
+              <th>Cobertura ECMP</th>
+              <th>Disposiciones y ACL</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="policy-row" data-status="PASS" data-transition="UNCHANGED_COMPLIANT" data-action="allow" data-search="b1_ssh_allow permitir gestión ssh (tcp/22) desde host-hq (172.16.10.20) hacia host-branch (172.16.40.20) connectivity host-hq 172.16.10.20 172.16.40.20 tcp 22 pass pass unchanged_compliant todas las trazas (2/2) terminaron en accepted. "><td><div class="pol-id"><code>B1_SSH_ALLOW</code></div><div class="small muted">connectivity</div></td><td><div class="mono small"><strong>host-hq</strong> · 172.16.10.20 -&gt; 172.16.40.20 (TCP:22)</div><div class="small muted">Permitir gestión SSH (TCP/22) desde host-hq (172.16.10.20) hacia host-branch (172.16.40.20)</div></td><td><span class="badge badge-neutral">allow</span></td><td><span class="badge badge-pass">PASS</span></td><td><span class="badge badge-pass">PASS</span></td><td><span class="badge badge-pass">UNCHANGED_COMPLIANT</span></td><td><span class="badge badge-pass">2/2</span><div class="small muted">Completa</div></td><td><div><span class="disp-badge disp-accepted">ACCEPTED</span> <span class="disp-badge disp-accepted">ACCEPTED</span></div></td><td><a class="btn-link" href="#policy-detail-1" data-jump-target="policy-detail-1">Evidencia</a></td></tr><tr class="policy-row" data-status="FAIL" data-transition="NEW_REGRESSION" data-action="allow" data-search="b2_http_allow permitir portal interno http (tcp/80) desde host-hq hacia host-branch por todos los caminos ecmp connectivity host-hq 172.16.10.20 172.16.40.20 tcp 80 pass fail new_regression fallo parcial multicamino (ecmp): 1/2 trazas accepted, pero 1/2 fallaron de forma concluyente ([&#x27;denied_in&#x27;]). core-b[gigabitethernet0/0] / acl_core_b_block_http (in)"><td><div class="pol-id"><code>B2_HTTP_ALLOW</code></div><div class="small muted">connectivity</div></td><td><div class="mono small"><strong>host-hq</strong> · 172.16.10.20 -&gt; 172.16.40.20 (TCP:80)</div><div class="small muted">Permitir portal interno HTTP (TCP/80) desde host-hq hacia host-branch por todos los caminos ECMP</div></td><td><span class="badge badge-neutral">allow</span></td><td><span class="badge badge-pass">PASS</span></td><td><span class="badge badge-fail">FAIL</span></td><td><span class="badge badge-fail">NEW_REGRESSION</span></td><td><span class="badge badge-pass">2/2</span><div class="small muted">Completa</div></td><td><div><span class="disp-badge disp-accepted">ACCEPTED</span> <span class="disp-badge disp-denied">DENIED_IN</span></div><div class="small mt-xs"><span class="acl-pill acl-deny">core-b[GigabitEthernet0/0] / ACL_CORE_B_BLOCK_HTTP (in)</span></div></td><td><a class="btn-link" href="#policy-detail-2" data-jump-target="policy-detail-2">Evidencia</a></td></tr><tr class="policy-row" data-status="PASS" data-transition="UNCHANGED_COMPLIANT" data-action="deny" data-search="b3_rdp_deny bloquear rdp (tcp/3389) desde host-hq hacia host-branch mediante acl_branch_out security host-hq 172.16.10.20 172.16.40.20 tcp 3389 pass pass unchanged_compliant bloqueo explícito verificado por filtro en todas las trazas (2/2: [&#x27;denied_out&#x27;]). [filtros observados: gw-branch[gigabitethernet0/2]/acl_branch_out(out)] gw-branch[gigabitethernet0/2] / acl_branch_out (out)"><td><div class="pol-id"><code>B3_RDP_DENY</code></div><div class="small muted">security</div></td><td><div class="mono small"><strong>host-hq</strong> · 172.16.10.20 -&gt; 172.16.40.20 (TCP:3389)</div><div class="small muted">Bloquear RDP (TCP/3389) desde host-hq hacia host-branch mediante ACL_BRANCH_OUT</div></td><td><span class="badge badge-neutral">deny (any_filter)</span></td><td><span class="badge badge-pass">PASS</span></td><td><span class="badge badge-pass">PASS</span></td><td><span class="badge badge-pass">UNCHANGED_COMPLIANT</span></td><td><span class="badge badge-pass">2/2</span><div class="small muted">Completa</div></td><td><div><span class="disp-badge disp-denied">DENIED_OUT</span> <span class="disp-badge disp-denied">DENIED_OUT</span></div><div class="small mt-xs"><span class="acl-pill acl-deny">gw-branch[GigabitEthernet0/2] / ACL_BRANCH_OUT (out)</span></div></td><td><a class="btn-link" href="#policy-detail-3" data-jump-target="policy-detail-3">Evidencia</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. DETALLE DE RUTAS ECMP Y BLOQUEOS ACL -->
+    <section id="evidencias" class="section">
+      <div class="section-title">
+        <span>3. Detalle de Rutas ECMP, Cobertura y Puntos de Bloqueo ACL</span>
+        <div>
+          <button type="button" class="btn" id="btn-expand-all">Expandir todas</button>
+          <button type="button" class="btn" id="btn-collapse-all">Contraer todas</button>
+        </div>
+      </div>
+      <details class="policy-card" id="policy-detail-1"><summary class="policy-card-summary"><div class="pol-sum-left"><code class="pol-sum-id">B1_SSH_ALLOW</code><span class="pol-sum-desc">Permitir gestión SSH (TCP/22) desde host-hq (172.16.10.20) hacia host-branch (172.16.40.20)</span></div><div class="pol-sum-badges"><span class="badge badge-pass">Ref: PASS</span><span class="badge badge-pass">Cand: PASS</span><span class="badge badge-pass">UNCHANGED_COMPLIANT</span></div></summary><div class="policy-card-body"><div class="kv-grid mb-md"><div><span class="kv-label">Flujo solicitado</span><span class="kv-val mono">host-hq · 172.16.10.20 -&gt; 172.16.40.20 (TCP:22)</span></div><div><span class="kv-label">Acción esperada</span><span class="kv-val"><code>allow</code></span></div><div><span class="kv-label">Identidad de flujo verificada</span><span class="kv-val">Ref=<code>True</code> | Cand=<code>True</code></span></div><div><span class="kv-label">differentialReachability</span><span class="kv-val"><span class="badge badge-pass">EXECUTED</span> · 0 fila(s)</span></div></div><div class="two-col mb-md"><div class="subcard"><div class="subcard-head"><strong>Referencia (ref_ecmp_ok)</strong><span class="badge badge-pass">PASS</span></div><p class="reason-txt">Todas las trazas (2/2) terminaron en ACCEPTED.</p><div class="small muted">Cobertura ECMP: <strong>2/2</strong> (<code>complete=True</code>) · Nodos finales: <code>host-branch</code></div></div><div class="subcard"><div class="subcard-head"><strong>Candidato (cand_ecmp_partial_block)</strong><span class="badge badge-pass">PASS</span></div><p class="reason-txt">Todas las trazas (2/2) terminaron en ACCEPTED.</p><div class="small muted">Cobertura ECMP: <strong>2/2</strong> (<code>complete=True</code>) · Nodos finales: <code>host-branch</code></div></div></div><div class="two-col"><div><div class="flow-box"><div class="flow-box-head"><span><strong>Referencia · Flujo 1</strong> (trazas 2/2)</span><span class="badge badge-pass">COBERTURA COMPLETA</span></div><div class="meta-line"><strong>Cabecera efectiva:</strong> <code>ingress=host-hq</code> · <code>172.16.10.20 &rarr; 172.16.40.20:22</code> · <code>TCP</code></div><div class="trace-item"><div class="trace-head"><span class="trace-num">Camino #1</span><span class="disp-badge disp-accepted">ACCEPTED</span><div class="hop-chain"><span class="hop-pill">host-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">core-a</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-branch</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">host-branch</span></div></div><div class="trace-meta-pills"><span class="acl-pill acl-permit">Permitido por: gw-branch[GigabitEthernet0/2] / ACL_BRANCH_OUT (out)</span> <span class="acl-pill acl-final">Nodo final: host-branch[eth0]</span></div><details class="raw-trace"><summary>Ver traza completa Batfish</summary><pre>ACCEPTED
+1. node: host-hq
+  ORIGINATED(default)
+  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])
+  TRANSMITTED(eth0)
+2. node: gw-hq
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+3. node: core-a
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+4. node: gw-branch
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])
+  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))
+  TRANSMITTED(GigabitEthernet0/2)
+5. node: host-branch
+  RECEIVED(eth0)
+  ACCEPTED(eth0)</pre></details></div><div class="trace-item"><div class="trace-head"><span class="trace-num">Camino #2</span><span class="disp-badge disp-accepted">ACCEPTED</span><div class="hop-chain"><span class="hop-pill">host-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">core-b</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-branch</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">host-branch</span></div></div><div class="trace-meta-pills"><span class="acl-pill acl-permit">Permitido por: gw-branch[GigabitEthernet0/2] / ACL_BRANCH_OUT (out)</span> <span class="acl-pill acl-final">Nodo final: host-branch[eth0]</span></div><details class="raw-trace"><summary>Ver traza completa Batfish</summary><pre>ACCEPTED
+1. node: host-hq
+  ORIGINATED(default)
+  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])
+  TRANSMITTED(eth0)
+2. node: gw-hq
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])
+  TRANSMITTED(GigabitEthernet0/2)
+3. node: core-b
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+4. node: gw-branch
+  RECEIVED(GigabitEthernet0/1)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])
+  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))
+  TRANSMITTED(GigabitEthernet0/2)
+5. node: host-branch
+  RECEIVED(eth0)
+  ACCEPTED(eth0)</pre></details></div></div></div><div><div class="flow-box"><div class="flow-box-head"><span><strong>Candidato · Flujo 1</strong> (trazas 2/2)</span><span class="badge badge-pass">COBERTURA COMPLETA</span></div><div class="meta-line"><strong>Cabecera efectiva:</strong> <code>ingress=host-hq</code> · <code>172.16.10.20 &rarr; 172.16.40.20:22</code> · <code>TCP</code></div><div class="trace-item"><div class="trace-head"><span class="trace-num">Camino #1</span><span class="disp-badge disp-accepted">ACCEPTED</span><div class="hop-chain"><span class="hop-pill">host-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">core-a</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-branch</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">host-branch</span></div></div><div class="trace-meta-pills"><span class="acl-pill acl-permit">Permitido por: gw-branch[GigabitEthernet0/2] / ACL_BRANCH_OUT (out)</span> <span class="acl-pill acl-final">Nodo final: host-branch[eth0]</span></div><details class="raw-trace"><summary>Ver traza completa Batfish</summary><pre>ACCEPTED
+1. node: host-hq
+  ORIGINATED(default)
+  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])
+  TRANSMITTED(eth0)
+2. node: gw-hq
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+3. node: core-a
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+4. node: gw-branch
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])
+  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))
+  TRANSMITTED(GigabitEthernet0/2)
+5. node: host-branch
+  RECEIVED(eth0)
+  ACCEPTED(eth0)</pre></details></div><div class="trace-item"><div class="trace-head"><span class="trace-num">Camino #2</span><span class="disp-badge disp-accepted">ACCEPTED</span><div class="hop-chain"><span class="hop-pill">host-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">core-b</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-branch</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">host-branch</span></div></div><div class="trace-meta-pills"><span class="acl-pill acl-permit">Permitido por: core-b[GigabitEthernet0/0] / ACL_CORE_B_BLOCK_HTTP (in)</span> <span class="acl-pill acl-permit">Permitido por: gw-branch[GigabitEthernet0/2] / ACL_BRANCH_OUT (out)</span> <span class="acl-pill acl-final">Nodo final: host-branch[eth0]</span></div><details class="raw-trace"><summary>Ver traza completa Batfish</summary><pre>ACCEPTED
+1. node: host-hq
+  ORIGINATED(default)
+  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])
+  TRANSMITTED(eth0)
+2. node: gw-hq
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])
+  TRANSMITTED(GigabitEthernet0/2)
+3. node: core-b
+  RECEIVED(GigabitEthernet0/0)
+  PERMITTED(ACL_CORE_B_BLOCK_HTTP (INGRESS_FILTER))
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+4. node: gw-branch
+  RECEIVED(GigabitEthernet0/1)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])
+  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))
+  TRANSMITTED(GigabitEthernet0/2)
+5. node: host-branch
+  RECEIVED(eth0)
+  ACCEPTED(eth0)</pre></details></div></div></div></div></div></details><details class="policy-card" id="policy-detail-2" open><summary class="policy-card-summary"><div class="pol-sum-left"><code class="pol-sum-id">B2_HTTP_ALLOW</code><span class="pol-sum-desc">Permitir portal interno HTTP (TCP/80) desde host-hq hacia host-branch por todos los caminos ECMP</span></div><div class="pol-sum-badges"><span class="badge badge-pass">Ref: PASS</span><span class="badge badge-fail">Cand: FAIL</span><span class="badge badge-fail">NEW_REGRESSION</span></div></summary><div class="policy-card-body"><div class="kv-grid mb-md"><div><span class="kv-label">Flujo solicitado</span><span class="kv-val mono">host-hq · 172.16.10.20 -&gt; 172.16.40.20 (TCP:80)</span></div><div><span class="kv-label">Acción esperada</span><span class="kv-val"><code>allow</code></span></div><div><span class="kv-label">Identidad de flujo verificada</span><span class="kv-val">Ref=<code>True</code> | Cand=<code>True</code></span></div><div><span class="kv-label">differentialReachability</span><span class="kv-val"><span class="badge badge-pass">EXECUTED</span> · 0 fila(s)</span></div></div><div class="two-col mb-md"><div class="subcard"><div class="subcard-head"><strong>Referencia (ref_ecmp_ok)</strong><span class="badge badge-pass">PASS</span></div><p class="reason-txt">Todas las trazas (2/2) terminaron en ACCEPTED.</p><div class="small muted">Cobertura ECMP: <strong>2/2</strong> (<code>complete=True</code>) · Nodos finales: <code>host-branch</code></div></div><div class="subcard"><div class="subcard-head"><strong>Candidato (cand_ecmp_partial_block)</strong><span class="badge badge-fail">FAIL</span></div><p class="reason-txt">Fallo parcial multicamino (ECMP): 1/2 trazas ACCEPTED, pero 1/2 fallaron de forma concluyente ([&#x27;DENIED_IN&#x27;]).</p><div class="small muted">Cobertura ECMP: <strong>2/2</strong> (<code>complete=True</code>) · Nodos finales: <code>core-b, host-branch</code></div></div></div><div class="two-col"><div><div class="flow-box"><div class="flow-box-head"><span><strong>Referencia · Flujo 1</strong> (trazas 2/2)</span><span class="badge badge-pass">COBERTURA COMPLETA</span></div><div class="meta-line"><strong>Cabecera efectiva:</strong> <code>ingress=host-hq</code> · <code>172.16.10.20 &rarr; 172.16.40.20:80</code> · <code>TCP</code></div><div class="trace-item"><div class="trace-head"><span class="trace-num">Camino #1</span><span class="disp-badge disp-accepted">ACCEPTED</span><div class="hop-chain"><span class="hop-pill">host-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">core-a</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-branch</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">host-branch</span></div></div><div class="trace-meta-pills"><span class="acl-pill acl-permit">Permitido por: gw-branch[GigabitEthernet0/2] / ACL_BRANCH_OUT (out)</span> <span class="acl-pill acl-final">Nodo final: host-branch[eth0]</span></div><details class="raw-trace"><summary>Ver traza completa Batfish</summary><pre>ACCEPTED
+1. node: host-hq
+  ORIGINATED(default)
+  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])
+  TRANSMITTED(eth0)
+2. node: gw-hq
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+3. node: core-a
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+4. node: gw-branch
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])
+  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))
+  TRANSMITTED(GigabitEthernet0/2)
+5. node: host-branch
+  RECEIVED(eth0)
+  ACCEPTED(eth0)</pre></details></div><div class="trace-item"><div class="trace-head"><span class="trace-num">Camino #2</span><span class="disp-badge disp-accepted">ACCEPTED</span><div class="hop-chain"><span class="hop-pill">host-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">core-b</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-branch</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">host-branch</span></div></div><div class="trace-meta-pills"><span class="acl-pill acl-permit">Permitido por: gw-branch[GigabitEthernet0/2] / ACL_BRANCH_OUT (out)</span> <span class="acl-pill acl-final">Nodo final: host-branch[eth0]</span></div><details class="raw-trace"><summary>Ver traza completa Batfish</summary><pre>ACCEPTED
+1. node: host-hq
+  ORIGINATED(default)
+  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])
+  TRANSMITTED(eth0)
+2. node: gw-hq
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])
+  TRANSMITTED(GigabitEthernet0/2)
+3. node: core-b
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+4. node: gw-branch
+  RECEIVED(GigabitEthernet0/1)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])
+  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))
+  TRANSMITTED(GigabitEthernet0/2)
+5. node: host-branch
+  RECEIVED(eth0)
+  ACCEPTED(eth0)</pre></details></div></div></div><div><div class="flow-box"><div class="flow-box-head"><span><strong>Candidato · Flujo 1</strong> (trazas 2/2)</span><span class="badge badge-pass">COBERTURA COMPLETA</span></div><div class="meta-line"><strong>Cabecera efectiva:</strong> <code>ingress=host-hq</code> · <code>172.16.10.20 &rarr; 172.16.40.20:80</code> · <code>TCP</code></div><div class="trace-item"><div class="trace-head"><span class="trace-num">Camino #1</span><span class="disp-badge disp-accepted">ACCEPTED</span><div class="hop-chain"><span class="hop-pill">host-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">core-a</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-branch</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">host-branch</span></div></div><div class="trace-meta-pills"><span class="acl-pill acl-permit">Permitido por: gw-branch[GigabitEthernet0/2] / ACL_BRANCH_OUT (out)</span> <span class="acl-pill acl-final">Nodo final: host-branch[eth0]</span></div><details class="raw-trace"><summary>Ver traza completa Batfish</summary><pre>ACCEPTED
+1. node: host-hq
+  ORIGINATED(default)
+  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])
+  TRANSMITTED(eth0)
+2. node: gw-hq
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+3. node: core-a
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+4. node: gw-branch
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])
+  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))
+  TRANSMITTED(GigabitEthernet0/2)
+5. node: host-branch
+  RECEIVED(eth0)
+  ACCEPTED(eth0)</pre></details></div><div class="trace-item"><div class="trace-head"><span class="trace-num">Camino #2</span><span class="disp-badge disp-denied">DENIED_IN</span><div class="hop-chain"><span class="hop-pill">host-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">core-b</span></div></div><div class="trace-meta-pills"><span class="acl-pill acl-deny">Bloqueo ACL: core-b[GigabitEthernet0/0] / ACL_CORE_B_BLOCK_HTTP (in)</span> <span class="acl-pill acl-final">Nodo final: core-b[GigabitEthernet0/0]</span></div><details class="raw-trace"><summary>Ver traza completa Batfish</summary><pre>DENIED_IN
+1. node: host-hq
+  ORIGINATED(default)
+  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])
+  TRANSMITTED(eth0)
+2. node: gw-hq
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])
+  TRANSMITTED(GigabitEthernet0/2)
+3. node: core-b
+  RECEIVED(GigabitEthernet0/0)
+  DENIED(ACL_CORE_B_BLOCK_HTTP (INGRESS_FILTER))</pre></details></div></div></div></div></div></details><details class="policy-card" id="policy-detail-3"><summary class="policy-card-summary"><div class="pol-sum-left"><code class="pol-sum-id">B3_RDP_DENY</code><span class="pol-sum-desc">Bloquear RDP (TCP/3389) desde host-hq hacia host-branch mediante ACL_BRANCH_OUT</span></div><div class="pol-sum-badges"><span class="badge badge-pass">Ref: PASS</span><span class="badge badge-pass">Cand: PASS</span><span class="badge badge-pass">UNCHANGED_COMPLIANT</span></div></summary><div class="policy-card-body"><div class="kv-grid mb-md"><div><span class="kv-label">Flujo solicitado</span><span class="kv-val mono">host-hq · 172.16.10.20 -&gt; 172.16.40.20 (TCP:3389)</span></div><div><span class="kv-label">Acción esperada</span><span class="kv-val"><code>deny</code></span></div><div><span class="kv-label">Exigencia de bloqueo</span><span class="kv-val"><code>any_filter</code> · Cualquier filtro/ACL explícito</span></div><div><span class="kv-label">Identidad de flujo verificada</span><span class="kv-val">Ref=<code>True</code> | Cand=<code>True</code></span></div><div><span class="kv-label">differentialReachability</span><span class="kv-val"><span class="badge badge-pass">EXECUTED</span> · 0 fila(s)</span></div></div><div class="two-col mb-md"><div class="subcard"><div class="subcard-head"><strong>Referencia (ref_ecmp_ok)</strong><span class="badge badge-pass">PASS</span></div><p class="reason-txt">Bloqueo explícito verificado por filtro en todas las trazas (2/2: [&#x27;DENIED_OUT&#x27;]). [filtros observados: gw-branch[GigabitEthernet0/2]/ACL_BRANCH_OUT(out)]</p><div class="small muted">Cobertura ECMP: <strong>2/2</strong> (<code>complete=True</code>) · Nodos finales: <code>gw-branch</code></div></div><div class="subcard"><div class="subcard-head"><strong>Candidato (cand_ecmp_partial_block)</strong><span class="badge badge-pass">PASS</span></div><p class="reason-txt">Bloqueo explícito verificado por filtro en todas las trazas (2/2: [&#x27;DENIED_OUT&#x27;]). [filtros observados: gw-branch[GigabitEthernet0/2]/ACL_BRANCH_OUT(out)]</p><div class="small muted">Cobertura ECMP: <strong>2/2</strong> (<code>complete=True</code>) · Nodos finales: <code>gw-branch</code></div></div></div><div class="two-col"><div><div class="flow-box"><div class="flow-box-head"><span><strong>Referencia · Flujo 1</strong> (trazas 2/2)</span><span class="badge badge-pass">COBERTURA COMPLETA</span></div><div class="meta-line"><strong>Cabecera efectiva:</strong> <code>ingress=host-hq</code> · <code>172.16.10.20 &rarr; 172.16.40.20:3389</code> · <code>TCP</code></div><div class="trace-item"><div class="trace-head"><span class="trace-num">Camino #1</span><span class="disp-badge disp-denied">DENIED_OUT</span><div class="hop-chain"><span class="hop-pill">host-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">core-a</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-branch</span></div></div><div class="trace-meta-pills"><span class="acl-pill acl-deny">Bloqueo ACL: gw-branch[GigabitEthernet0/2] / ACL_BRANCH_OUT (out)</span> <span class="acl-pill acl-final">Nodo final: gw-branch[GigabitEthernet0/2]</span></div><details class="raw-trace"><summary>Ver traza completa Batfish</summary><pre>DENIED_OUT
+1. node: host-hq
+  ORIGINATED(default)
+  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])
+  TRANSMITTED(eth0)
+2. node: gw-hq
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+3. node: core-a
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+4. node: gw-branch
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])
+  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))</pre></details></div><div class="trace-item"><div class="trace-head"><span class="trace-num">Camino #2</span><span class="disp-badge disp-denied">DENIED_OUT</span><div class="hop-chain"><span class="hop-pill">host-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">core-b</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-branch</span></div></div><div class="trace-meta-pills"><span class="acl-pill acl-deny">Bloqueo ACL: gw-branch[GigabitEthernet0/2] / ACL_BRANCH_OUT (out)</span> <span class="acl-pill acl-final">Nodo final: gw-branch[GigabitEthernet0/2]</span></div><details class="raw-trace"><summary>Ver traza completa Batfish</summary><pre>DENIED_OUT
+1. node: host-hq
+  ORIGINATED(default)
+  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])
+  TRANSMITTED(eth0)
+2. node: gw-hq
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])
+  TRANSMITTED(GigabitEthernet0/2)
+3. node: core-b
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+4. node: gw-branch
+  RECEIVED(GigabitEthernet0/1)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])
+  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))</pre></details></div></div></div><div><div class="flow-box"><div class="flow-box-head"><span><strong>Candidato · Flujo 1</strong> (trazas 2/2)</span><span class="badge badge-pass">COBERTURA COMPLETA</span></div><div class="meta-line"><strong>Cabecera efectiva:</strong> <code>ingress=host-hq</code> · <code>172.16.10.20 &rarr; 172.16.40.20:3389</code> · <code>TCP</code></div><div class="trace-item"><div class="trace-head"><span class="trace-num">Camino #1</span><span class="disp-badge disp-denied">DENIED_OUT</span><div class="hop-chain"><span class="hop-pill">host-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">core-a</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-branch</span></div></div><div class="trace-meta-pills"><span class="acl-pill acl-deny">Bloqueo ACL: gw-branch[GigabitEthernet0/2] / ACL_BRANCH_OUT (out)</span> <span class="acl-pill acl-final">Nodo final: gw-branch[GigabitEthernet0/2]</span></div><details class="raw-trace"><summary>Ver traza completa Batfish</summary><pre>DENIED_OUT
+1. node: host-hq
+  ORIGINATED(default)
+  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])
+  TRANSMITTED(eth0)
+2. node: gw-hq
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+3. node: core-a
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+4. node: gw-branch
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])
+  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))</pre></details></div><div class="trace-item"><div class="trace-head"><span class="trace-num">Camino #2</span><span class="disp-badge disp-denied">DENIED_OUT</span><div class="hop-chain"><span class="hop-pill">host-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-hq</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">core-b</span> <span class="hop-arrow">&rarr;</span> <span class="hop-pill">gw-branch</span></div></div><div class="trace-meta-pills"><span class="acl-pill acl-deny">Bloqueo ACL: gw-branch[GigabitEthernet0/2] / ACL_BRANCH_OUT (out)</span> <span class="acl-pill acl-permit">Permitido por: core-b[GigabitEthernet0/0] / ACL_CORE_B_BLOCK_HTTP (in)</span> <span class="acl-pill acl-final">Nodo final: gw-branch[GigabitEthernet0/2]</span></div><details class="raw-trace"><summary>Ver traza completa Batfish</summary><pre>DENIED_OUT
+1. node: host-hq
+  ORIGINATED(default)
+  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])
+  TRANSMITTED(eth0)
+2. node: gw-hq
+  RECEIVED(GigabitEthernet0/0)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])
+  TRANSMITTED(GigabitEthernet0/2)
+3. node: core-b
+  RECEIVED(GigabitEthernet0/0)
+  PERMITTED(ACL_CORE_B_BLOCK_HTTP (INGRESS_FILTER))
+  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])
+  TRANSMITTED(GigabitEthernet0/1)
+4. node: gw-branch
+  RECEIVED(GigabitEthernet0/1)
+  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])
+  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))</pre></details></div></div></div></div></div></details>
+    </section>
+
+    <!-- 4. COMPARACIÓN ENTRE SNAPSHOTS Y CONSULTAS DIFERENCIALES -->
+    <section id="diferencial" class="section">
+      <div class="section-title"><span>4. Comparación entre Snapshots y Consultas Diferenciales</span></div>
+
+      <div class="two-col mb-md">
+        <div class="card">
+          <div class="card-head">
+            <h3>Estado y Alcance de Consultas Diferenciales</h3>
+            <span class="badge badge-neutral">Alcance compareFilters: RESTRICTED</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Consulta</th><th>Estado</th><th>Alcance y detalle</th></tr></thead>
+              <tbody><tr><td><code>compare_filters</code></td><td><span class="badge badge-unknown">INCOMPLETE</span></td><td>Alcance acotado a compare_filter_nodes=[&#x27;gw-branch&#x27;] / compare_filter_names=[&#x27;ACL_BRANCH_OUT&#x27;] (no cubre filtros nuevos ni nodos fuera del alcance).</td></tr><tr><td><code>differential_reachability</code></td><td><span class="badge badge-pass">EXECUTED</span></td><td>3/3 políticas consultadas.</td></tr><tr><td><code>interface_properties_differential</code></td><td><span class="badge badge-pass">EXECUTED</span></td><td>Ejecutada sobre todas las interfaces comunes (filtros in/out, estado y Description).</td></tr><tr><td><code>routes_differential</code></td><td><span class="badge badge-pass">EXECUTED</span></td><td>Ejecutada sobre el inventario completo común.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Métricas Comparativas de Snapshots</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Métrica</th><th>Referencia</th><th>Candidato</th><th>Delta</th></tr></thead>
+              <tbody><tr><td>Nodos</td><td class="mono">6</td><td class="mono">6</td><td class="mono muted">0</td></tr><tr><td>Interfaces</td><td class="mono">16</td><td class="mono">16</td><td class="mono muted">0</td></tr><tr><td>Enlaces Capa 3</td><td class="mono">12</td><td class="mono">12</td><td class="mono muted">0</td></tr><tr><td>Sesiones OSPF</td><td class="mono">8</td><td class="mono">8</td><td class="mono muted">0</td></tr><tr><td>Rutas (RIB)</td><td class="mono">62</td><td class="mono">62</td><td class="mono muted">0</td></tr></tbody>
+            </table>
+          </div>
+          <div class="small muted mt-sm">
+            Cambios cosméticos de <code>Description</code> en interfaces:
+            <code>Ninguno</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-md">
+        <div class="card-head">
+          <h3>Cambios de Filtros ACL Asignados a Interfaces (<code>Incoming</code> / <code>Outgoing_Filter_Name</code>)</h3>
+          <span class="badge badge-neutral">1 cambio(s)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Interfaz</th><th>Dirección</th><th>Filtro Referencia</th><th>Filtro Candidato</th></tr></thead>
+            <tbody><tr><td class="mono">core-b[GigabitEthernet0/0]</td><td><code>in</code></td><td class="mono">—</td><td class="mono"><strong>ACL_CORE_B_BLOCK_HTTP</strong></td></tr></tbody>
+          </table>
+        </div>
+        
+      </div>
+
+      <div class="card mb-md">
+        <div class="card-head">
+          <h3>Diferencias de Reglas ACL (<code>compareFilters</code>)</h3>
+          <span class="badge badge-unknown">INCOMPLETE · 0 fila(s)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nodo</th><th>Filtro</th><th>Línea Referencia</th><th>Línea Candidato</th><th>Acción</th></tr></thead>
+            <tbody><tr><td colspan="5" class="muted">Sin diferencias reportadas por compareFilters en el alcance consultado.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Diferencias en Tablas de Encaminamiento (<code>routes</code> diferencial)</h3>
+          <span class="badge badge-pass">EXECUTED · 0 fila(s)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nodo</th><th>VRF</th><th>Red</th><th>Presencia</th><th>Ref (Proto / NH)</th><th>Cand (Proto / NH)</th></tr></thead>
+            <tbody><tr><td colspan="6" class="muted">Sin diferencias en tablas de encaminamiento (RIB).</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. COMPLETITUD Y CALIDAD DE PARSING -->
+    <section id="completitud" class="section">
+      <div class="section-title"><span>5. Completitud y Calidad de Parsing (Ambos Snapshots)</span></div>
+      <div class="two-col">
+        
+    <div class="card">
+      <div class="card-head">
+        <h3>Referencia · <code>ref_ecmp_ok</code></h3>
+        <span class="badge badge-pass">COMPLETO</span>
+      </div>
+      <div class="kv-grid">
+        <div><span class="kv-label">Nodos presentes</span><span class="kv-val">6</span></div>
+        <div><span class="kv-label">Nodos faltantes</span><span class="kv-val">0</span></div>
+        <div><span class="kv-label">Filtros faltantes</span><span class="kv-val">0</span></div>
+        <div><span class="kv-label">Hosts desconectados</span><span class="kv-val">0</span></div>
+        <div><span class="kv-label">Archivos parsing ≠ PASSED</span><span class="kv-val">0</span></div>
+        <div><span class="kv-label">Parse warnings relevantes</span><span class="kv-val">0</span></div>
+        <div><span class="kv-label">initIssues / undefinedRefs</span><span class="kv-val">0 / 0</span></div>
+      </div>
+      
+      <div class="mt-sm"><div class="muted small">Sin incidencias de completitud ni parsing.</div></div>
+    </div>
+    
+        
+    <div class="card">
+      <div class="card-head">
+        <h3>Candidato · <code>cand_ecmp_partial_block</code></h3>
+        <span class="badge badge-pass">COMPLETO</span>
+      </div>
+      <div class="kv-grid">
+        <div><span class="kv-label">Nodos presentes</span><span class="kv-val">6</span></div>
+        <div><span class="kv-label">Nodos faltantes</span><span class="kv-val">0</span></div>
+        <div><span class="kv-label">Filtros faltantes</span><span class="kv-val">0</span></div>
+        <div><span class="kv-label">Hosts desconectados</span><span class="kv-val">0</span></div>
+        <div><span class="kv-label">Archivos parsing ≠ PASSED</span><span class="kv-val">0</span></div>
+        <div><span class="kv-label">Parse warnings relevantes</span><span class="kv-val">0</span></div>
+        <div><span class="kv-label">initIssues / undefinedRefs</span><span class="kv-val">0 / 0</span></div>
+      </div>
+      
+      <div class="mt-sm"><div class="muted small">Sin incidencias de completitud ni parsing.</div></div>
+    </div>
+    
+      </div>
+    </section>
+
+    <!-- 6. VERSIONES, HUELLAS DE ENTRADAS Y RESULTADOS -->
+    <section id="huellas" class="section">
+      <div class="section-title"><span>6. Versiones, Huellas de Entradas y Reproducibilidad</span></div>
+      <div class="card">
+        <div class="kv-grid mb-md">
+          <div><span class="kv-label">Motor</span><span class="kv-val"><code>nac_validator</code> v<code>0.2.0</code></span></div>
+          <div><span class="kv-label">Host Batfish local</span><span class="kv-val"><code>127.0.0.1</code></span></div>
+          <div><span class="kv-label">Python / Pybatfish / Pandas</span><span class="kv-val"><code>3.14.1</code> / <code>2026.09.17.3748</code> / <code>3.1.2</code></span></div>
+          <div><span class="kv-label">Batfish (componentes)</span><span class="kv-val"><code>Batfish=2026.08.27.3685, api_version=0.0.0</code></span></div>
+        </div>
+        <div class="kv-grid mb-md">
+          <div>
+            <span class="kv-label">Huella SHA-256 · Snapshot Referencia (6 archivos)</span>
+            <div class="hash-code" data-testid="ref-fp">547b4ed9f9f75fabacbd75db891bdb2e2b8f8dc3d748b54faf765f6bd49f576a</div>
+            <div class="small muted mt-xs">Analizados por Batfish (6): <code class="hash-code">547b4ed9f9f75fabacbd75db891bdb2e2b8f8dc3d748b54faf765f6bd49f576a</code></div>
+          </div>
+          <div>
+            <span class="kv-label">Huella SHA-256 · Snapshot Candidato (6 archivos)</span>
+            <div class="hash-code" data-testid="cand-fp">b70d44eb309eea9c415c0fbc18a7343b2af35c81123e42496a0e0e28b1889be5</div>
+            <div class="small muted mt-xs">Analizados por Batfish (6): <code class="hash-code">b70d44eb309eea9c415c0fbc18a7343b2af35c81123e42496a0e0e28b1889be5</code></div>
+          </div>
+          <div>
+            <span class="kv-label">Huella SHA-256 · Política normalizada</span>
+            <div class="hash-code" data-testid="policy-fp">281f3c484597b5fa5f7b695ff0de540942469fd1e962c46bd769187d77bb3ad6</div>
+          </div>
+          <div>
+            <span class="kv-label">Huella SHA-256 determinista · Resultado</span>
+            <div class="hash-code" id="result-sha256" data-testid="result-sha256">dca4ecaf9a2bfe6ed465ad61c32ccab885f31ba86c65ca671fedfdb03cd03a64</div>
+          </div>
+        </div>
+        <details id="json-details">
+          <summary class="btn" style="display:inline-block;">Mostrar / ocultar JSON determinista del motor</summary>
+          <pre id="json-preview" class="json-viewer"></pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- 7. LIMITACIONES METODOLÓGICAS -->
+    <section id="metodologia" class="section">
+      <div class="notice-box">
+        <h3>Limitaciones Metodológicas y Alcance del Análisis</h3>
+        <ul>
+          <li><strong>Modelado offline estático (Batfish) &ne; plano físico ni producción en tiempo real:</strong> este informe analiza configuraciones de red de forma estática; no observa enlaces físicos, tablas ARP/MAC dinámicas, saturación de CPU/TCAM, firewalls locales de servidores no modelados ni estado de servicios de aplicación.</li>
+          <li><strong>Alcance acotado de la conclusión:</strong> un veredicto <code>PASS_NO_OBSERVED_DIFF_IN_SCOPE</code> significa que no se observaron diferencias funcionales <em>dentro del inventario, políticas y consultas ejecutadas</em>; no constituye prueba universal fuera de dicho alcance.</li>
+          <li><strong>Cobertura del MVP actual:</strong> validado sobre configuraciones sintéticas Cisco IOS (OSPF Área 0, ACLs extendidas <code>in</code>/<code>out</code>) y protocolos <code>TCP</code> e <code>ICMP</code>.</li>
+          <li><strong>Integridad de la interfaz:</strong> esta vista HTML es estrictamente de solo lectura y se genera directamente a partir del JSON emitido por <code>nac_validator</code>, sin recalcular ni modificar veredictos.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script id="nac-report-json" type="application/json">{
+  "metadata": {
+    "batfish_host": "127.0.0.1",
+    "deterministic_sha256": "dca4ecaf9a2bfe6ed465ad61c32ccab885f31ba86c65ca671fedfdb03cd03a64",
+    "engine": "nac_validator",
+    "engine_version": "0.2.0",
+    "input_fingerprints": {
+      "candidate_analyzed_file_count": 6,
+      "candidate_analyzed_files_sha256": "b70d44eb309eea9c415c0fbc18a7343b2af35c81123e42496a0e0e28b1889be5",
+      "candidate_file_count": 6,
+      "candidate_snapshot_sha256": "b70d44eb309eea9c415c0fbc18a7343b2af35c81123e42496a0e0e28b1889be5",
+      "policy_config_sha256": "281f3c484597b5fa5f7b695ff0de540942469fd1e962c46bd769187d77bb3ad6",
+      "reference_analyzed_file_count": 6,
+      "reference_analyzed_files_sha256": "547b4ed9f9f75fabacbd75db891bdb2e2b8f8dc3d748b54faf765f6bd49f576a",
+      "reference_file_count": 6,
+      "reference_snapshot_sha256": "547b4ed9f9f75fabacbd75db891bdb2e2b8f8dc3d748b54faf765f6bd49f576a",
+      "staged_integrity_verified": true
+    }
+  },
+  "result": {
+    "candidate_snapshot": "cand_ecmp_partial_block",
+    "completeness": {
+      "candidate": {
+        "bad_parse_files": [],
+        "complete": true,
+        "disconnected_hosts": [],
+        "init_issues_count": 0,
+        "issues": [],
+        "missing_filters": [],
+        "missing_nodes": [],
+        "present_nodes": [
+          "core-a",
+          "core-b",
+          "gw-branch",
+          "gw-hq",
+          "host-branch",
+          "host-hq"
+        ],
+        "relevant_parse_warnings_count": 0,
+        "snapshot": "cand_ecmp_partial_block",
+        "undefined_references_count": 0
+      },
+      "reference": {
+        "bad_parse_files": [],
+        "complete": true,
+        "disconnected_hosts": [],
+        "init_issues_count": 0,
+        "issues": [],
+        "missing_filters": [],
+        "missing_nodes": [],
+        "present_nodes": [
+          "core-a",
+          "core-b",
+          "gw-branch",
+          "gw-hq",
+          "host-branch",
+          "host-hq"
+        ],
+        "relevant_parse_warnings_count": 0,
+        "snapshot": "ref_ecmp_ok",
+        "undefined_references_count": 0
+      }
+    },
+    "differential": {
+      "compare_filters": {
+        "details": "Alcance acotado a compare_filter_nodes=['gw-branch'] / compare_filter_names=['ACL_BRANCH_OUT'] (no cubre filtros nuevos ni nodos fuera del alcance).",
+        "row_count": 0,
+        "rows": [],
+        "scope": "RESTRICTED",
+        "status": "INCOMPLETE"
+      },
+      "interface_properties_differential": {
+        "description_changed_interfaces": [],
+        "details": "Ejecutada sobre todas las interfaces comunes (filtros in/out, estado y Description).",
+        "filter_attachment_changes": [
+          {
+            "candidate_filter": "ACL_CORE_B_BLOCK_HTTP",
+            "direction": "in",
+            "interface": "core-b[GigabitEthernet0/0]",
+            "reference_filter": null
+          }
+        ],
+        "filter_attachment_changes_count": 1,
+        "functional_interface_changes": [],
+        "functional_interface_changes_count": 0,
+        "row_count": 1,
+        "status": "EXECUTED"
+      },
+      "query_statuses": {
+        "compare_filters": {
+          "details": "Alcance acotado a compare_filter_nodes=['gw-branch'] / compare_filter_names=['ACL_BRANCH_OUT'] (no cubre filtros nuevos ni nodos fuera del alcance).",
+          "status": "INCOMPLETE"
+        },
+        "differential_reachability": {
+          "details": "3/3 políticas consultadas.",
+          "status": "EXECUTED"
+        },
+        "interface_properties_differential": {
+          "details": "Ejecutada sobre todas las interfaces comunes (filtros in/out, estado y Description).",
+          "status": "EXECUTED"
+        },
+        "routes_differential": {
+          "details": "Ejecutada sobre el inventario completo común.",
+          "status": "EXECUTED"
+        }
+      },
+      "routes_differential": {
+        "details": "Ejecutada sobre el inventario completo común.",
+        "row_count": 0,
+        "rows": [],
+        "status": "EXECUTED"
+      },
+      "total_differential_reachability_rows": 0
+    },
+    "max_traces": 256,
+    "policies": [
+      {
+        "candidate": {
+          "all_traces_consistent": true,
+          "available_trace_count": 2,
+          "coverage_complete": true,
+          "coverage_issues": [],
+          "dispositions": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "effective_headers": [
+            {
+              "dst_ip": "172.16.40.20",
+              "dst_port": 22,
+              "icmp_code": null,
+              "icmp_type": null,
+              "ingress_interface": null,
+              "ingress_node": "host-hq",
+              "ingress_vrf": "default",
+              "ip_protocol": "TCP",
+              "src_ip": "172.16.10.20",
+              "src_port": 49152
+            }
+          ],
+          "flow_identity_issues": [],
+          "flow_identity_verified": true,
+          "observed_deny_filters": [],
+          "observed_final_nodes": [
+            "host-branch"
+          ],
+          "reason": "Todas las trazas (2/2) terminaron en ACCEPTED.",
+          "retrieved_trace_count": 2,
+          "status": "PASS",
+          "trace_count": 2,
+          "unique_dispositions": [
+            "ACCEPTED"
+          ]
+        },
+        "category": "connectivity",
+        "change_classification": "UNCHANGED_COMPLIANT",
+        "deny_enforcement": null,
+        "description": "Permitir gestión SSH (TCP/22) desde host-hq (172.16.10.20) hacia host-branch (172.16.40.20)",
+        "evidence": {
+          "candidate_flows": [
+            {
+              "available_trace_count": 2,
+              "coverage_complete": true,
+              "coverage_issues": [],
+              "coverage_status": "COMPLETE",
+              "dispositions": [
+                "ACCEPTED",
+                "ACCEPTED"
+              ],
+              "effective_header": {
+                "dst_ip": "172.16.40.20",
+                "dst_port": 22,
+                "icmp_code": null,
+                "icmp_type": null,
+                "ingress_interface": null,
+                "ingress_node": "host-hq",
+                "ingress_vrf": "default",
+                "ip_protocol": "TCP",
+                "src_ip": "172.16.10.20",
+                "src_port": 49152
+              },
+              "flow_str": "start=host-hq [172.16.10.20:49152-\u003e172.16.40.20:22 TCP (SYN)]",
+              "retrieved_trace_count": 2,
+              "traces": [
+                {
+                  "deny_attribution": null,
+                  "disposition": "ACCEPTED",
+                  "final_interface": "eth0",
+                  "final_node": "host-branch",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-a",
+                    "gw-branch",
+                    "host-branch"
+                  ],
+                  "permitted_filters": [
+                    {
+                      "direction": "out",
+                      "filter_name": "ACL_BRANCH_OUT",
+                      "filter_type": "EGRESS_FILTER",
+                      "interface": "GigabitEthernet0/2",
+                      "node": "gw-branch"
+                    }
+                  ],
+                  "text": "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+                },
+                {
+                  "deny_attribution": null,
+                  "disposition": "ACCEPTED",
+                  "final_interface": "eth0",
+                  "final_node": "host-branch",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-b",
+                    "gw-branch",
+                    "host-branch"
+                  ],
+                  "permitted_filters": [
+                    {
+                      "direction": "in",
+                      "filter_name": "ACL_CORE_B_BLOCK_HTTP",
+                      "filter_type": "INGRESS_FILTER",
+                      "interface": "GigabitEthernet0/0",
+                      "node": "core-b"
+                    },
+                    {
+                      "direction": "out",
+                      "filter_name": "ACL_BRANCH_OUT",
+                      "filter_type": "EGRESS_FILTER",
+                      "interface": "GigabitEthernet0/2",
+                      "node": "gw-branch"
+                    }
+                  ],
+                  "text": "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  PERMITTED(ACL_CORE_B_BLOCK_HTTP (INGRESS_FILTER))\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+                }
+              ]
+            }
+          ],
+          "candidate_traces": [
+            "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)",
+            "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  PERMITTED(ACL_CORE_B_BLOCK_HTTP (INGRESS_FILTER))\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+          ],
+          "differential_reachability_count": 0,
+          "differential_reachability_rows": [],
+          "differential_reachability_status": "EXECUTED",
+          "reference_flows": [
+            {
+              "available_trace_count": 2,
+              "coverage_complete": true,
+              "coverage_issues": [],
+              "coverage_status": "COMPLETE",
+              "dispositions": [
+                "ACCEPTED",
+                "ACCEPTED"
+              ],
+              "effective_header": {
+                "dst_ip": "172.16.40.20",
+                "dst_port": 22,
+                "icmp_code": null,
+                "icmp_type": null,
+                "ingress_interface": null,
+                "ingress_node": "host-hq",
+                "ingress_vrf": "default",
+                "ip_protocol": "TCP",
+                "src_ip": "172.16.10.20",
+                "src_port": 49152
+              },
+              "flow_str": "start=host-hq [172.16.10.20:49152-\u003e172.16.40.20:22 TCP (SYN)]",
+              "retrieved_trace_count": 2,
+              "traces": [
+                {
+                  "deny_attribution": null,
+                  "disposition": "ACCEPTED",
+                  "final_interface": "eth0",
+                  "final_node": "host-branch",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-a",
+                    "gw-branch",
+                    "host-branch"
+                  ],
+                  "permitted_filters": [
+                    {
+                      "direction": "out",
+                      "filter_name": "ACL_BRANCH_OUT",
+                      "filter_type": "EGRESS_FILTER",
+                      "interface": "GigabitEthernet0/2",
+                      "node": "gw-branch"
+                    }
+                  ],
+                  "text": "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+                },
+                {
+                  "deny_attribution": null,
+                  "disposition": "ACCEPTED",
+                  "final_interface": "eth0",
+                  "final_node": "host-branch",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-b",
+                    "gw-branch",
+                    "host-branch"
+                  ],
+                  "permitted_filters": [
+                    {
+                      "direction": "out",
+                      "filter_name": "ACL_BRANCH_OUT",
+                      "filter_type": "EGRESS_FILTER",
+                      "interface": "GigabitEthernet0/2",
+                      "node": "gw-branch"
+                    }
+                  ],
+                  "text": "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+                }
+              ]
+            }
+          ],
+          "reference_traces": [
+            "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)",
+            "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+          ]
+        },
+        "expected_action": "allow",
+        "flow_spec": {
+          "dst_ip": "172.16.40.20",
+          "dst_port": 22,
+          "expected_dst_node": null,
+          "protocol": "TCP",
+          "src_ip": "172.16.10.20",
+          "start_location": "host-hq"
+        },
+        "id": "B1_SSH_ALLOW",
+        "reference": {
+          "all_traces_consistent": true,
+          "available_trace_count": 2,
+          "coverage_complete": true,
+          "coverage_issues": [],
+          "dispositions": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "effective_headers": [
+            {
+              "dst_ip": "172.16.40.20",
+              "dst_port": 22,
+              "icmp_code": null,
+              "icmp_type": null,
+              "ingress_interface": null,
+              "ingress_node": "host-hq",
+              "ingress_vrf": "default",
+              "ip_protocol": "TCP",
+              "src_ip": "172.16.10.20",
+              "src_port": 49152
+            }
+          ],
+          "flow_identity_issues": [],
+          "flow_identity_verified": true,
+          "observed_deny_filters": [],
+          "observed_final_nodes": [
+            "host-branch"
+          ],
+          "reason": "Todas las trazas (2/2) terminaron en ACCEPTED.",
+          "retrieved_trace_count": 2,
+          "status": "PASS",
+          "trace_count": 2,
+          "unique_dispositions": [
+            "ACCEPTED"
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "all_traces_consistent": false,
+          "available_trace_count": 2,
+          "coverage_complete": true,
+          "coverage_issues": [],
+          "dispositions": [
+            "ACCEPTED",
+            "DENIED_IN"
+          ],
+          "effective_headers": [
+            {
+              "dst_ip": "172.16.40.20",
+              "dst_port": 80,
+              "icmp_code": null,
+              "icmp_type": null,
+              "ingress_interface": null,
+              "ingress_node": "host-hq",
+              "ingress_vrf": "default",
+              "ip_protocol": "TCP",
+              "src_ip": "172.16.10.20",
+              "src_port": 49152
+            }
+          ],
+          "flow_identity_issues": [],
+          "flow_identity_verified": true,
+          "observed_deny_filters": [
+            {
+              "direction": "in",
+              "filter_name": "ACL_CORE_B_BLOCK_HTTP",
+              "filter_type": "INGRESS_FILTER",
+              "interface": "GigabitEthernet0/0",
+              "node": "core-b"
+            }
+          ],
+          "observed_final_nodes": [
+            "core-b",
+            "host-branch"
+          ],
+          "reason": "Fallo parcial multicamino (ECMP): 1/2 trazas ACCEPTED, pero 1/2 fallaron de forma concluyente (['DENIED_IN']).",
+          "retrieved_trace_count": 2,
+          "status": "FAIL",
+          "trace_count": 2,
+          "unique_dispositions": [
+            "ACCEPTED",
+            "DENIED_IN"
+          ]
+        },
+        "category": "connectivity",
+        "change_classification": "NEW_REGRESSION",
+        "deny_enforcement": null,
+        "description": "Permitir portal interno HTTP (TCP/80) desde host-hq hacia host-branch por todos los caminos ECMP",
+        "evidence": {
+          "candidate_flows": [
+            {
+              "available_trace_count": 2,
+              "coverage_complete": true,
+              "coverage_issues": [],
+              "coverage_status": "COMPLETE",
+              "dispositions": [
+                "ACCEPTED",
+                "DENIED_IN"
+              ],
+              "effective_header": {
+                "dst_ip": "172.16.40.20",
+                "dst_port": 80,
+                "icmp_code": null,
+                "icmp_type": null,
+                "ingress_interface": null,
+                "ingress_node": "host-hq",
+                "ingress_vrf": "default",
+                "ip_protocol": "TCP",
+                "src_ip": "172.16.10.20",
+                "src_port": 49152
+              },
+              "flow_str": "start=host-hq [172.16.10.20:49152-\u003e172.16.40.20:80 TCP (SYN)]",
+              "retrieved_trace_count": 2,
+              "traces": [
+                {
+                  "deny_attribution": null,
+                  "disposition": "ACCEPTED",
+                  "final_interface": "eth0",
+                  "final_node": "host-branch",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-a",
+                    "gw-branch",
+                    "host-branch"
+                  ],
+                  "permitted_filters": [
+                    {
+                      "direction": "out",
+                      "filter_name": "ACL_BRANCH_OUT",
+                      "filter_type": "EGRESS_FILTER",
+                      "interface": "GigabitEthernet0/2",
+                      "node": "gw-branch"
+                    }
+                  ],
+                  "text": "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+                },
+                {
+                  "deny_attribution": {
+                    "direction": "in",
+                    "filter_name": "ACL_CORE_B_BLOCK_HTTP",
+                    "filter_type": "INGRESS_FILTER",
+                    "interface": "GigabitEthernet0/0",
+                    "node": "core-b"
+                  },
+                  "disposition": "DENIED_IN",
+                  "final_interface": "GigabitEthernet0/0",
+                  "final_node": "core-b",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-b"
+                  ],
+                  "permitted_filters": [],
+                  "text": "DENIED_IN\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  DENIED(ACL_CORE_B_BLOCK_HTTP (INGRESS_FILTER))"
+                }
+              ]
+            }
+          ],
+          "candidate_traces": [
+            "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)",
+            "DENIED_IN\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  DENIED(ACL_CORE_B_BLOCK_HTTP (INGRESS_FILTER))"
+          ],
+          "differential_reachability_count": 0,
+          "differential_reachability_rows": [],
+          "differential_reachability_status": "EXECUTED",
+          "reference_flows": [
+            {
+              "available_trace_count": 2,
+              "coverage_complete": true,
+              "coverage_issues": [],
+              "coverage_status": "COMPLETE",
+              "dispositions": [
+                "ACCEPTED",
+                "ACCEPTED"
+              ],
+              "effective_header": {
+                "dst_ip": "172.16.40.20",
+                "dst_port": 80,
+                "icmp_code": null,
+                "icmp_type": null,
+                "ingress_interface": null,
+                "ingress_node": "host-hq",
+                "ingress_vrf": "default",
+                "ip_protocol": "TCP",
+                "src_ip": "172.16.10.20",
+                "src_port": 49152
+              },
+              "flow_str": "start=host-hq [172.16.10.20:49152-\u003e172.16.40.20:80 TCP (SYN)]",
+              "retrieved_trace_count": 2,
+              "traces": [
+                {
+                  "deny_attribution": null,
+                  "disposition": "ACCEPTED",
+                  "final_interface": "eth0",
+                  "final_node": "host-branch",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-a",
+                    "gw-branch",
+                    "host-branch"
+                  ],
+                  "permitted_filters": [
+                    {
+                      "direction": "out",
+                      "filter_name": "ACL_BRANCH_OUT",
+                      "filter_type": "EGRESS_FILTER",
+                      "interface": "GigabitEthernet0/2",
+                      "node": "gw-branch"
+                    }
+                  ],
+                  "text": "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+                },
+                {
+                  "deny_attribution": null,
+                  "disposition": "ACCEPTED",
+                  "final_interface": "eth0",
+                  "final_node": "host-branch",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-b",
+                    "gw-branch",
+                    "host-branch"
+                  ],
+                  "permitted_filters": [
+                    {
+                      "direction": "out",
+                      "filter_name": "ACL_BRANCH_OUT",
+                      "filter_type": "EGRESS_FILTER",
+                      "interface": "GigabitEthernet0/2",
+                      "node": "gw-branch"
+                    }
+                  ],
+                  "text": "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+                }
+              ]
+            }
+          ],
+          "reference_traces": [
+            "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)",
+            "ACCEPTED\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  PERMITTED(ACL_BRANCH_OUT (EGRESS_FILTER))\n  TRANSMITTED(GigabitEthernet0/2)\n5. node: host-branch\n  RECEIVED(eth0)\n  ACCEPTED(eth0)"
+          ]
+        },
+        "expected_action": "allow",
+        "flow_spec": {
+          "dst_ip": "172.16.40.20",
+          "dst_port": 80,
+          "expected_dst_node": null,
+          "protocol": "TCP",
+          "src_ip": "172.16.10.20",
+          "start_location": "host-hq"
+        },
+        "id": "B2_HTTP_ALLOW",
+        "reference": {
+          "all_traces_consistent": true,
+          "available_trace_count": 2,
+          "coverage_complete": true,
+          "coverage_issues": [],
+          "dispositions": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "effective_headers": [
+            {
+              "dst_ip": "172.16.40.20",
+              "dst_port": 80,
+              "icmp_code": null,
+              "icmp_type": null,
+              "ingress_interface": null,
+              "ingress_node": "host-hq",
+              "ingress_vrf": "default",
+              "ip_protocol": "TCP",
+              "src_ip": "172.16.10.20",
+              "src_port": 49152
+            }
+          ],
+          "flow_identity_issues": [],
+          "flow_identity_verified": true,
+          "observed_deny_filters": [],
+          "observed_final_nodes": [
+            "host-branch"
+          ],
+          "reason": "Todas las trazas (2/2) terminaron en ACCEPTED.",
+          "retrieved_trace_count": 2,
+          "status": "PASS",
+          "trace_count": 2,
+          "unique_dispositions": [
+            "ACCEPTED"
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "all_traces_consistent": true,
+          "available_trace_count": 2,
+          "coverage_complete": true,
+          "coverage_issues": [],
+          "dispositions": [
+            "DENIED_OUT",
+            "DENIED_OUT"
+          ],
+          "effective_headers": [
+            {
+              "dst_ip": "172.16.40.20",
+              "dst_port": 3389,
+              "icmp_code": null,
+              "icmp_type": null,
+              "ingress_interface": null,
+              "ingress_node": "host-hq",
+              "ingress_vrf": "default",
+              "ip_protocol": "TCP",
+              "src_ip": "172.16.10.20",
+              "src_port": 49152
+            }
+          ],
+          "flow_identity_issues": [],
+          "flow_identity_verified": true,
+          "observed_deny_filters": [
+            {
+              "direction": "out",
+              "filter_name": "ACL_BRANCH_OUT",
+              "filter_type": "EGRESS_FILTER",
+              "interface": "GigabitEthernet0/2",
+              "node": "gw-branch"
+            }
+          ],
+          "observed_final_nodes": [
+            "gw-branch"
+          ],
+          "reason": "Bloqueo explícito verificado por filtro en todas las trazas (2/2: ['DENIED_OUT']). [filtros observados: gw-branch[GigabitEthernet0/2]/ACL_BRANCH_OUT(out)]",
+          "retrieved_trace_count": 2,
+          "status": "PASS",
+          "trace_count": 2,
+          "unique_dispositions": [
+            "DENIED_OUT"
+          ]
+        },
+        "category": "security",
+        "change_classification": "UNCHANGED_COMPLIANT",
+        "deny_enforcement": {
+          "deny_mode": "any_filter",
+          "expected_acl": null
+        },
+        "description": "Bloquear RDP (TCP/3389) desde host-hq hacia host-branch mediante ACL_BRANCH_OUT",
+        "evidence": {
+          "candidate_flows": [
+            {
+              "available_trace_count": 2,
+              "coverage_complete": true,
+              "coverage_issues": [],
+              "coverage_status": "COMPLETE",
+              "dispositions": [
+                "DENIED_OUT",
+                "DENIED_OUT"
+              ],
+              "effective_header": {
+                "dst_ip": "172.16.40.20",
+                "dst_port": 3389,
+                "icmp_code": null,
+                "icmp_type": null,
+                "ingress_interface": null,
+                "ingress_node": "host-hq",
+                "ingress_vrf": "default",
+                "ip_protocol": "TCP",
+                "src_ip": "172.16.10.20",
+                "src_port": 49152
+              },
+              "flow_str": "start=host-hq [172.16.10.20:49152-\u003e172.16.40.20:3389 TCP (SYN)]",
+              "retrieved_trace_count": 2,
+              "traces": [
+                {
+                  "deny_attribution": {
+                    "direction": "out",
+                    "filter_name": "ACL_BRANCH_OUT",
+                    "filter_type": "EGRESS_FILTER",
+                    "interface": "GigabitEthernet0/2",
+                    "node": "gw-branch"
+                  },
+                  "disposition": "DENIED_OUT",
+                  "final_interface": "GigabitEthernet0/2",
+                  "final_node": "gw-branch",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-a",
+                    "gw-branch"
+                  ],
+                  "permitted_filters": [],
+                  "text": "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))"
+                },
+                {
+                  "deny_attribution": {
+                    "direction": "out",
+                    "filter_name": "ACL_BRANCH_OUT",
+                    "filter_type": "EGRESS_FILTER",
+                    "interface": "GigabitEthernet0/2",
+                    "node": "gw-branch"
+                  },
+                  "disposition": "DENIED_OUT",
+                  "final_interface": "GigabitEthernet0/2",
+                  "final_node": "gw-branch",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-b",
+                    "gw-branch"
+                  ],
+                  "permitted_filters": [
+                    {
+                      "direction": "in",
+                      "filter_name": "ACL_CORE_B_BLOCK_HTTP",
+                      "filter_type": "INGRESS_FILTER",
+                      "interface": "GigabitEthernet0/0",
+                      "node": "core-b"
+                    }
+                  ],
+                  "text": "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  PERMITTED(ACL_CORE_B_BLOCK_HTTP (INGRESS_FILTER))\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))"
+                }
+              ]
+            }
+          ],
+          "candidate_traces": [
+            "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))",
+            "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  PERMITTED(ACL_CORE_B_BLOCK_HTTP (INGRESS_FILTER))\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))"
+          ],
+          "differential_reachability_count": 0,
+          "differential_reachability_rows": [],
+          "differential_reachability_status": "EXECUTED",
+          "reference_flows": [
+            {
+              "available_trace_count": 2,
+              "coverage_complete": true,
+              "coverage_issues": [],
+              "coverage_status": "COMPLETE",
+              "dispositions": [
+                "DENIED_OUT",
+                "DENIED_OUT"
+              ],
+              "effective_header": {
+                "dst_ip": "172.16.40.20",
+                "dst_port": 3389,
+                "icmp_code": null,
+                "icmp_type": null,
+                "ingress_interface": null,
+                "ingress_node": "host-hq",
+                "ingress_vrf": "default",
+                "ip_protocol": "TCP",
+                "src_ip": "172.16.10.20",
+                "src_port": 49152
+              },
+              "flow_str": "start=host-hq [172.16.10.20:49152-\u003e172.16.40.20:3389 TCP (SYN)]",
+              "retrieved_trace_count": 2,
+              "traces": [
+                {
+                  "deny_attribution": {
+                    "direction": "out",
+                    "filter_name": "ACL_BRANCH_OUT",
+                    "filter_type": "EGRESS_FILTER",
+                    "interface": "GigabitEthernet0/2",
+                    "node": "gw-branch"
+                  },
+                  "disposition": "DENIED_OUT",
+                  "final_interface": "GigabitEthernet0/2",
+                  "final_node": "gw-branch",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-a",
+                    "gw-branch"
+                  ],
+                  "permitted_filters": [],
+                  "text": "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))"
+                },
+                {
+                  "deny_attribution": {
+                    "direction": "out",
+                    "filter_name": "ACL_BRANCH_OUT",
+                    "filter_type": "EGRESS_FILTER",
+                    "interface": "GigabitEthernet0/2",
+                    "node": "gw-branch"
+                  },
+                  "disposition": "DENIED_OUT",
+                  "final_interface": "GigabitEthernet0/2",
+                  "final_node": "gw-branch",
+                  "hops": [
+                    "host-hq",
+                    "gw-hq",
+                    "core-b",
+                    "gw-branch"
+                  ],
+                  "permitted_filters": [],
+                  "text": "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))"
+                }
+              ]
+            }
+          ],
+          "reference_traces": [
+            "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.101.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.101.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n3. node: core-a\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.103.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.103.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))",
+            "DENIED_OUT\n1. node: host-hq\n  ORIGINATED(default)\n  FORWARDED(Forwarded out interface: eth0 with resolved next-hop IP: 172.16.10.1, Routes: [static (Network: 0.0.0.0/0, Next Hop: interface eth0 ip 172.16.10.1)])\n  TRANSMITTED(eth0)\n2. node: gw-hq\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2 with resolved next-hop IP: 10.102.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2 ip 10.102.0.2)])\n  TRANSMITTED(GigabitEthernet0/2)\n3. node: core-b\n  RECEIVED(GigabitEthernet0/0)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1 with resolved next-hop IP: 10.104.0.2, Routes: [ospf (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/1 ip 10.104.0.2)])\n  TRANSMITTED(GigabitEthernet0/1)\n4. node: gw-branch\n  RECEIVED(GigabitEthernet0/1)\n  FORWARDED(Forwarded out interface: GigabitEthernet0/2, Routes: [connected (Network: 172.16.40.0/24, Next Hop: interface GigabitEthernet0/2)])\n  DENIED(ACL_BRANCH_OUT (EGRESS_FILTER))"
+          ]
+        },
+        "expected_action": "deny",
+        "flow_spec": {
+          "dst_ip": "172.16.40.20",
+          "dst_port": 3389,
+          "expected_dst_node": null,
+          "protocol": "TCP",
+          "src_ip": "172.16.10.20",
+          "start_location": "host-hq"
+        },
+        "id": "B3_RDP_DENY",
+        "reference": {
+          "all_traces_consistent": true,
+          "available_trace_count": 2,
+          "coverage_complete": true,
+          "coverage_issues": [],
+          "dispositions": [
+            "DENIED_OUT",
+            "DENIED_OUT"
+          ],
+          "effective_headers": [
+            {
+              "dst_ip": "172.16.40.20",
+              "dst_port": 3389,
+              "icmp_code": null,
+              "icmp_type": null,
+              "ingress_interface": null,
+              "ingress_node": "host-hq",
+              "ingress_vrf": "default",
+              "ip_protocol": "TCP",
+              "src_ip": "172.16.10.20",
+              "src_port": 49152
+            }
+          ],
+          "flow_identity_issues": [],
+          "flow_identity_verified": true,
+          "observed_deny_filters": [
+            {
+              "direction": "out",
+              "filter_name": "ACL_BRANCH_OUT",
+              "filter_type": "EGRESS_FILTER",
+              "interface": "GigabitEthernet0/2",
+              "node": "gw-branch"
+            }
+          ],
+          "observed_final_nodes": [
+            "gw-branch"
+          ],
+          "reason": "Bloqueo explícito verificado por filtro en todas las trazas (2/2: ['DENIED_OUT']). [filtros observados: gw-branch[GigabitEthernet0/2]/ACL_BRANCH_OUT(out)]",
+          "retrieved_trace_count": 2,
+          "status": "PASS",
+          "trace_count": 2,
+          "unique_dispositions": [
+            "DENIED_OUT"
+          ]
+        }
+      }
+    ],
+    "policy_set_description": "Política para la nueva topología sintética de 4 routers con ECMP (gw-hq, core-a, core-b, gw-branch), direccionamiento 172.16.x.x y filtro de salida ACL_BRANCH_OUT.",
+    "policy_set_name": "branch_ecmp_policy",
+    "reference_snapshot": "ref_ecmp_ok",
+    "snapshot_metrics": {
+      "candidate": {
+        "interfaces": 16,
+        "l3_edges": 12,
+        "nodes": 6,
+        "ospf_sessions": 8,
+        "routes": 62
+      },
+      "reference": {
+        "interfaces": 16,
+        "l3_edges": 12,
+        "nodes": 6,
+        "ospf_sessions": 8,
+        "routes": 62
+      }
+    },
+    "summary": {
+      "candidate_complete": true,
+      "candidate_compliance_status": "FAIL",
+      "candidate_unknown_policies": [],
+      "change_impact_statement": "Regresión(es) nueva(s) demostrada(s) en candidato: ['B2_HTTP_ALLOW'].",
+      "change_verdict": "FAIL_NEW_REGRESSION",
+      "failed_differential_queries": [],
+      "functional_diff_sources": [
+        "interface_filter_attachment_changes",
+        "policy_behavior_changes"
+      ],
+      "has_functional_diff": true,
+      "has_uncertainties": false,
+      "incomplete_or_skipped_differential_queries": [
+        "compare_filters"
+      ],
+      "indeterminate_comparisons": [],
+      "native_differential_diff_detected": true,
+      "new_regressions": [
+        "B2_HTTP_ALLOW"
+      ],
+      "overall_status": "FAIL",
+      "policy_impact_detected": true,
+      "policy_status_counts": {
+        "FAIL": 1,
+        "PASS": 2,
+        "UNKNOWN": 0
+      },
+      "preexisting_violations": [],
+      "reference_complete": true,
+      "reference_compliance_status": "PASS",
+      "reference_policy_status_counts": {
+        "FAIL": 0,
+        "PASS": 3,
+        "UNKNOWN": 0
+      },
+      "reference_unknown_policies": [],
+      "remediated_policies": [],
+      "unchanged_compliant": [
+        "B1_SSH_ALLOW",
+        "B3_RDP_DENY"
+      ],
+      "unknown_policies": []
+    },
+    "versions": {
+      "batfish_components": {
+        "Batfish": "2026.08.27.3685",
+        "api_version": "0.0.0"
+      },
+      "pandas": "3.1.2",
+      "pybatfish": "2026.09.17.3748",
+      "python": "3.14.1"
+    }
+  }
+}</script>
+  <script>
+    (function () {
+      "use strict";
+      var searchInput = document.getElementById("policy-search");
+      var transSelect = document.getElementById("filter-transition");
+      var actionSelect = document.getElementById("filter-action");
+      var resetBtn = document.getElementById("btn-reset-filters");
+      var countEl = document.getElementById("policy-filter-count");
+      var statusBtns = Array.prototype.slice.call(document.querySelectorAll(".filter-pill[data-filter-status]"));
+      var rows = Array.prototype.slice.call(document.querySelectorAll("#policies-table tbody tr.policy-row"));
+      var activeStatus = "ALL";
+
+      function applyFilters() {
+        var q = (searchInput && searchInput.value ? searchInput.value : "").trim().toLowerCase();
+        var trVal = transSelect ? transSelect.value : "ALL";
+        var actVal = actionSelect ? actionSelect.value : "ALL";
+        var visible = 0;
+
+        rows.forEach(function (row) {
+          var st = row.getAttribute("data-status") || "";
+          var tr = row.getAttribute("data-transition") || "";
+          var act = row.getAttribute("data-action") || "";
+          var blob = row.getAttribute("data-search") || "";
+          var matchStatus = activeStatus === "ALL" || st === activeStatus;
+          var matchTrans = trVal === "ALL" || tr === trVal;
+          var matchAct = actVal === "ALL" || act === actVal;
+          var matchSearch = !q || blob.indexOf(q) !== -1;
+
+          if (matchStatus && matchTrans && matchAct && matchSearch) {
+            row.classList.remove("hidden-row");
+            visible += 1;
+          } else {
+            row.classList.add("hidden-row");
+          }
+        });
+
+        if (countEl) {
+          countEl.textContent = "Mostrando " + visible + " de " + rows.length + " políticas";
+        }
+      }
+
+      statusBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeStatus = btn.getAttribute("data-filter-status") || "ALL";
+          statusBtns.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          applyFilters();
+        });
+      });
+
+      if (searchInput) { searchInput.addEventListener("input", applyFilters); }
+      if (transSelect) { transSelect.addEventListener("change", applyFilters); }
+      if (actionSelect) { actionSelect.addEventListener("change", applyFilters); }
+      if (resetBtn) {
+        resetBtn.addEventListener("click", function () {
+          activeStatus = "ALL";
+          statusBtns.forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-filter-status") === "ALL");
+          });
+          if (searchInput) { searchInput.value = ""; }
+          if (transSelect) { transSelect.value = "ALL"; }
+          if (actionSelect) { actionSelect.value = "ALL"; }
+          applyFilters();
+        });
+      }
+
+      var expandAll = document.getElementById("btn-expand-all");
+      var collapseAll = document.getElementById("btn-collapse-all");
+      var policyCards = Array.prototype.slice.call(document.querySelectorAll("details.policy-card"));
+      if (expandAll) {
+        expandAll.addEventListener("click", function () {
+          policyCards.forEach(function (d) { d.open = true; });
+        });
+      }
+      if (collapseAll) {
+        collapseAll.addEventListener("click", function () {
+          policyCards.forEach(function (d) { d.open = false; });
+        });
+      }
+
+      Array.prototype.slice.call(document.querySelectorAll("[data-jump-target]")).forEach(function (link) {
+        link.addEventListener("click", function () {
+          var tid = link.getAttribute("data-jump-target");
+          var target = tid ? document.getElementById(tid) : null;
+          if (target && target.tagName === "DETAILS") {
+            target.open = true;
+          }
+        });
+      });
+
+      var jsonScript = document.getElementById("nac-report-json");
+      var jsonPreview = document.getElementById("json-preview");
+      if (jsonScript && jsonPreview) {
+        try {
+          var parsed = JSON.parse(jsonScript.textContent || "{}");
+          jsonPreview.textContent = JSON.stringify(parsed, null, 2);
+        } catch (_err) {
+          jsonPreview.textContent = "Error al leer JSON embebido.";
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

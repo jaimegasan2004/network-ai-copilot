@@ -1,0 +1,98 @@
+{
+  "name": "campus_dc_fabric_policy",
+  "description": "Política inédita NAC-MVP-M06 sobre topología 3-way ECMP OSPF Área 10 (5 routers, 2 hosts).",
+  "max_traces": 256,
+  "inventory": {
+    "required_nodes": [
+      "edge-campus",
+      "spine-alpha",
+      "spine-beta",
+      "spine-gamma",
+      "edge-dc",
+      "wkst-campus",
+      "srv-datacenter"
+    ],
+    "required_connected_hosts": [
+      "wkst-campus",
+      "srv-datacenter"
+    ],
+    "required_filters": [
+      {
+        "interface": "edge-dc[FastEthernet2/0]",
+        "filter_name": "ACL_DC_EGRESS",
+        "direction": "out"
+      }
+    ]
+  },
+  "completeness_rules": {
+    "fail_on_parse_errors": true,
+    "fail_on_parse_warnings": true,
+    "fail_on_init_issues": true,
+    "fail_on_undefined_references": true,
+    "ignored_parse_warning_substrings": []
+  },
+  "differential_options": {
+    "compare_filter_nodes": [
+      "edge-dc"
+    ],
+    "compare_filter_names": [
+      "ACL_DC_EGRESS"
+    ]
+  },
+  "policies": [
+    {
+      "id": "C1_API_HTTPS_ALLOW",
+      "description": "Permitir API interna HTTPS (TCP/8443) desde wkst-campus hacia srv-datacenter por los 3 caminos ECMP",
+      "category": "connectivity",
+      "start_location": "wkst-campus",
+      "src_ip": "10.50.10.100",
+      "dst_ip": "10.60.20.50",
+      "protocol": "TCP",
+      "dst_port": 8443,
+      "expected_action": "allow",
+      "expected_dst_node": "srv-datacenter"
+    },
+    {
+      "id": "C2_DIAG_ICMP_ALLOW",
+      "description": "Permitir diagnóstico ICMP desde wkst-campus hacia srv-datacenter por los 3 caminos ECMP",
+      "category": "diagnostics",
+      "start_location": "wkst-campus",
+      "src_ip": "10.50.10.100",
+      "dst_ip": "10.60.20.50",
+      "protocol": "ICMP",
+      "dst_port": null,
+      "expected_action": "allow",
+      "expected_dst_node": "srv-datacenter"
+    },
+    {
+      "id": "C3_DB_PGSQL_DENY",
+      "description": "Bloquear PostgreSQL (TCP/5432) exigiendo ACL_DC_EGRESS en salida de edge-dc[FastEthernet2/0]",
+      "category": "security",
+      "start_location": "wkst-campus",
+      "src_ip": "10.50.10.100",
+      "dst_ip": "10.60.20.50",
+      "protocol": "TCP",
+      "dst_port": 5432,
+      "expected_action": "deny",
+      "deny_mode": "specific_acl",
+      "expected_acl": {
+        "node": "edge-dc",
+        "interface": "FastEthernet2/0",
+        "filter_name": "ACL_DC_EGRESS",
+        "direction": "out"
+      }
+    },
+    {
+      "id": "C4_SMB_DENY",
+      "description": "Bloquear SMB (TCP/445) mediante cualquier filtro explícito",
+      "category": "security",
+      "start_location": "wkst-campus",
+      "src_ip": "10.50.10.100",
+      "dst_ip": "10.60.20.50",
+      "protocol": "TCP",
+      "dst_port": 445,
+      "expected_action": "deny",
+      "deny_mode": "any_filter"
+    }
+  ]
+}

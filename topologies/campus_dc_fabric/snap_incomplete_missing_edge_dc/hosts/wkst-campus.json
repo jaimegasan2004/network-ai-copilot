@@ -1,0 +1,10 @@
+{
+  "hostname": "wkst-campus",
+  "hostInterfaces": {
+    "ens3": {
+      "name": "ens3",
+      "prefix": "10.50.10.100/24",
+      "gateway": "10.50.10.1"
+    }
+  }
+}

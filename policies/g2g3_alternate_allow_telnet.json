@@ -1,0 +1,61 @@
+{
+  "name": "g2g3_alternate_allow_telnet",
+  "description": "Política alternativa sobre los mismos snapshots (permite Telnet TCP/23) para demostrar que el resultado depende exclusivamente del JSON de políticas.",
+  "inventory": {
+    "required_nodes": ["r1-edge", "r2-core", "r3-app", "host-user", "host-app"],
+    "required_connected_hosts": ["host-user", "host-app"],
+    "required_filters": [
+      {
+        "interface": "r3-app[GigabitEthernet0/0]",
+        "filter_name": "ACL_APP_IN",
+        "direction": "in"
+      }
+    ]
+  },
+  "completeness_rules": {
+    "fail_on_parse_errors": true,
+    "fail_on_parse_warnings": true,
+    "fail_on_init_issues": true,
+    "fail_on_undefined_references": true,
+    "ignored_parse_warning_substrings": []
+  },
+  "differential_options": {
+    "compare_filter_nodes": ["r3-app"],
+    "compare_filter_names": ["ACL_APP_IN"]
+  },
+  "policies": [
+    {
+      "id": "P1_HTTPS_ALLOW",
+      "description": "Permitir tráfico HTTPS (TCP/443) desde host-user hacia host-app",
+      "category": "connectivity",
+      "start_location": "host-user",
+      "src_ip": "192.168.10.10",
+      "dst_ip": "192.168.30.10",
+      "protocol": "TCP",
+      "dst_port": 443,
+      "expected_action": "allow"
+    },
+    {
+      "id": "P2_TELNET_LEGACY_ALLOW",
+      "description": "Política alternativa: exigir Telnet (TCP/23) permitido",
+      "category": "connectivity",
+      "start_location": "host-user",
+      "src_ip": "192.168.10.10",
+      "dst_ip": "192.168.30.10",
+      "protocol": "TCP",
+      "dst_port": 23,
+      "expected_action": "allow"
+    },
+    {
+      "id": "P3_ICMP_ALLOW",
+      "description": "Permitir diagnóstico ICMP desde host-user hacia host-app",
+      "category": "diagnostics",
+      "start_location": "host-user",
+      "src_ip": "192.168.10.10",
+      "dst_ip": "192.168.30.10",
+      "protocol": "ICMP",
+      "dst_port": null,
+      "expected_action": "allow"
+    }
+  ]
+}
